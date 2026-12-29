@@ -1,7 +1,19 @@
-# Crumble
+# 🥘 Crumble
+
+https://crumble.vumble.dev
 
 My recipes, and what to cook tonight. A web app for the phone's home screen, always dark, each dish a block in
 the color of its main tag.
+
+![Tonight on a computer: one big suggestion and two smaller ones, each in its tag's color](docs/screenshots/desktop.png)
+
+<p>
+  <img src="docs/screenshots/phone-tonight.png" alt="Tonight on a phone" width="32%">
+  <img src="docs/screenshots/phone-recipes.png" alt="The recipes, as a grid of color blocks" width="32%">
+  <img src="docs/screenshots/phone-recipe.png" alt="A recipe: ingredients to tick off, then numbered steps" width="32%">
+</p>
+
+The screenshots show made-up recipes.
 
 - **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three, a tag narrows them down.
 - **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, by tag, or only the ones never made (marked "new").
