@@ -1,0 +1,24 @@
+# Crumble
+
+My recipes, and what to cook tonight. A web app for the phone's home screen, always dark, on a checked tablecloth.
+
+- **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three.
+- **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, or only the ones never made (tagged "new").
+- **A recipe**: tick the ingredients, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made.
+- **Add** (`/add`): paste a recipe's text, in French or English. `src/split.ts` sorts it into ingredients, steps, time and people, to check before saving.
+
+Private: the server answers only to the owner key (`OWNER_KEY`). Open the site once as `/#owner=<key>`, or paste the key
+on the first screen; it stays in that browser. The recipes last read open offline.
+
+## Run
+
+```bash
+npm install
+npm run dev # http://127.0.0.1:5198, recipes in data/recipes.json, never the live ones
+npm test
+npm run build
+npm run icons # after changing design/app-icon.svg
+```
+
+Live, the recipes are in the shared Upstash Redis (`crumble:*`), with `KV_REST_API_URL`, `KV_REST_API_TOKEN` and
+`OWNER_KEY` in `papyrus/crumble/.env.local` and on Vercel.

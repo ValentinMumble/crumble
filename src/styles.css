@@ -1,0 +1,606 @@
+/* Crumble: a trattoria's table at night. A red and white checked cloth across the top, script titles, round plain
+   letters for the rest, dashed lines like a paper napkin's. Always dark. The dock's glass follows
+   papyrus/design/liquid-glass.md, with its labels in the system's type. */
+
+:root {
+  color-scheme: dark;
+  --page: #151212;
+  --surface: #242020;
+  --ink: #fff6ea;
+  --quiet: #b9b1ae;
+  --rule: #45403f;
+  --tomato: #ff4a3d;
+  --on-tomato: #2b0400;
+  /* The same red, lighter, as text. */
+  --accent: #ff8074;
+  --cloth-red: rgba(232, 57, 44, 0.55);
+  --check: 28px;
+  --script: 'Oleo Script', cursive;
+  --text: 'Nunito Variable', system-ui, sans-serif;
+  --system: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --dock-height: 62px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-family: var(--script);
+  font-size: clamp(38px, 11.5vw, 54px);
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h2 {
+  font-family: var(--script);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+/* ---------- Shell ---------- */
+
+.shell {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(var(--dock-height) + 40px + env(safe-area-inset-bottom));
+}
+
+/* The phone's clock stays readable while the cloth scrolls under it. */
+.shell::before {
+  content: '';
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--page);
+}
+
+.topbar {
+  display: none;
+}
+
+.cloth {
+  height: var(--check);
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(90deg, var(--cloth-red) 50%, transparent 50%),
+    linear-gradient(var(--cloth-red) 50%, transparent 50%);
+  background-position: top center;
+  background-size: var(--check) var(--check);
+}
+
+.cloth.big {
+  height: calc(var(--check) * 3);
+}
+
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px max(22px, env(safe-area-inset-right)) 32px max(22px, env(safe-area-inset-left));
+}
+
+.notice {
+  padding: 10px 22px;
+  color: var(--accent);
+}
+
+.link,
+.actions a {
+  padding: 10px 0;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.link:hover,
+.actions a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.link:disabled {
+  color: var(--quiet);
+  text-decoration: none;
+  cursor: default;
+}
+
+.button {
+  display: block;
+  width: 100%;
+  margin-top: 28px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-tomato);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  transition: transform 120ms ease;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  background: var(--surface);
+  color: var(--quiet);
+  transform: none;
+  cursor: default;
+}
+
+.button.done {
+  background: none;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.problem {
+  margin-top: 16px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.empty {
+  margin-top: 24px;
+  font-size: 20px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  margin-top: 20px;
+}
+
+/* ---------- Dishes, on Tonight and in the list ---------- */
+
+.made {
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.dishes {
+  margin-top: 6px;
+}
+
+.dishes li {
+  border-bottom: 2px dashed var(--rule);
+}
+
+.dishes a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dish,
+.dishes .quiet {
+  display: block;
+}
+
+.dish {
+  font-size: 19px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.dishes .quiet {
+  margin-top: 1px;
+  font-size: 15px;
+}
+
+.dishes a:hover .dish {
+  color: var(--accent);
+}
+
+.tag {
+  flex: none;
+  padding: 3px 11px 4px;
+  border-radius: 999px;
+  background: var(--tomato);
+  color: var(--on-tomato);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tonight .dishes {
+  margin-top: 12px;
+}
+
+.tonight .dishes a {
+  padding: 18px 0;
+}
+
+.tonight .dish {
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+/* ---------- Recipes ---------- */
+
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 18px;
+}
+
+.finder input[type='search'] {
+  flex: 1 1 220px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--tomato);
+}
+
+.page section {
+  margin-top: 32px;
+}
+
+/* ---------- A recipe ---------- */
+
+.facts {
+  margin-top: 10px;
+}
+
+.ingredients label {
+  display: flex;
+  gap: 14px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+
+.ingredients li:first-child {
+  margin-top: 4px;
+}
+
+.ingredients input:checked + span {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.ingredients .heading {
+  padding: 14px 0 4px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding: 12px 0 12px 42px;
+  counter-increment: step;
+  overflow-wrap: break-word;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 4px;
+  left: 0;
+  color: var(--accent);
+  font-family: var(--script);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.notes {
+  margin-top: 6px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px dashed var(--rule);
+}
+
+.another-day {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+}
+
+/* ---------- Forms ---------- */
+
+.another-day label {
+  display: block;
+  margin-top: 12px;
+  color: var(--quiet);
+}
+
+.form label:not(.check),
+.locked label {
+  display: block;
+  margin-top: 20px;
+  color: var(--quiet);
+  font-weight: 700;
+}
+
+input:not([type='checkbox']),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.finder input[type='search'] {
+  margin-top: 0;
+}
+
+input:not([type='checkbox']):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+::placeholder {
+  color: var(--quiet);
+  opacity: 0.8;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--accent) !important;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.paste {
+  height: 40vh;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.8fr;
+  gap: 10px;
+}
+
+.locked {
+  padding-top: calc(18vh + env(safe-area-inset-top));
+}
+
+.locked .quiet {
+  margin-top: 10px;
+}
+
+/* ---------- Dock (phones): clear glass ---------- */
+
+.dock {
+  position: fixed;
+  z-index: 20;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  max-width: 448px;
+  margin: 0 auto;
+  height: var(--dock-height);
+  padding: 5px;
+  display: flex;
+  gap: 2px;
+  border-radius: 999px;
+  /* Darker than the guideline's 30%: the labels must stay readable over a cream button or the cloth. */
+  background-color: color-mix(in srgb, var(--page) 72%, transparent);
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12),
+    0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.dock-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px - (var(--count) - 1) * 2px) / var(--count));
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateX(calc(var(--index) * (100% + 2px)));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dock-tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  font-family: var(--system);
+  font-size: 10px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease;
+}
+
+.dock-tab:active {
+  transform: scale(0.95);
+}
+
+.dock-tab[aria-current] {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-lens,
+  .button {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dock {
+    background: var(--surface);
+  }
+}
+
+/* From tablet width the pages sit in a top bar, the dock goes, and a recipe opens on two columns. */
+@media (min-width: 760px) {
+  .shell {
+    padding-bottom: 60px;
+  }
+
+  .dock {
+    display: none;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 12px 40px;
+  }
+
+  .wordmark {
+    font-family: var(--script);
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 28px;
+    font-weight: 800;
+  }
+
+  .tabs a[aria-current] {
+    color: var(--accent);
+  }
+
+  .page {
+    padding-top: 40px;
+  }
+
+  .recipe {
+    max-width: 960px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 56px;
+  }
+
+  .recipe > .button {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}

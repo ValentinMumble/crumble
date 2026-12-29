@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+.DS_Store
+*.local
+.env*
+# The recipes `npm run dev` saves on this Mac (api/_lib/store.ts).
+data

@@ -1,0 +1,66 @@
+/** What a recipe is, for the server and the app. */
+
+export const COURSES = ['main', 'starter', 'dessert', 'other'] as const;
+export type Course = (typeof COURSES)[number];
+
+/** The part that is typed or pasted. */
+export type Draft = {
+  title: string;
+  course: Course;
+  /** From start to plate. */
+  minutes: number | null;
+  servings: number | null;
+  /** One a line; a line ending with a colon ("For the sauce:") heads the ones after it. */
+  ingredients: string[];
+  steps: string[];
+  notes: string;
+};
+
+export type Recipe = Draft & {
+  id: string;
+  /** The evenings it was made, `2026-12-29`, oldest first. */
+  madeOn: string[];
+  addedAt: string;
+};
+
+export type RecipeList = {version: string; recipes: Recipe[]};
+
+const LINES_MAX = 100;
+const LINE_MAX = 3000;
+
+const wholeNumber = (value: unknown, most: number) =>
+  null === value || (Number.isInteger(value) && (value as number) >= 1 && (value as number) <= most);
+
+const lines = (value: unknown) =>
+  Array.isArray(value) &&
+  value.length <= LINES_MAX &&
+  value.every(line => 'string' === typeof line && line.trim() && line.length <= LINE_MAX);
+
+/** The first thing wrong with a recipe, in words to show, or null. */
+export function problemWith(draft: Partial<Record<keyof Draft, unknown>>): string | null {
+  const {title, course, minutes, servings, ingredients, steps, notes} = draft;
+  if ('string' !== typeof title || !title.trim()) return 'Give the recipe a name';
+  if (title.length > 200) return 'The name is too long';
+  if (!COURSES.includes(course as Course)) return 'Pick a course';
+  if (!wholeNumber(minutes, 10_000)) return 'The time must be a whole number of minutes';
+  if (!wholeNumber(servings, 100)) return 'The number of people must be from 1 to 100';
+  if (!lines(ingredients)) return 'The ingredients are too long';
+  if (!lines(steps)) return 'The steps are too long';
+  if ('string' !== typeof notes || notes.length > 10_000) return 'The notes are too long';
+
+  return null;
+}
+
+/** Only a recipe's own fields, trimmed: whatever else was sent is dropped. */
+export const cleanDraft = (draft: Draft): Draft => ({
+  title: draft.title.trim(),
+  course: draft.course,
+  minutes: draft.minutes,
+  servings: draft.servings,
+  ingredients: draft.ingredients.map(line => line.trim()),
+  steps: draft.steps.map(line => line.trim()),
+  notes: draft.notes.trim(),
+});
+
+export const isDay = (value: unknown): value is string =>
+  'string' === typeof value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));

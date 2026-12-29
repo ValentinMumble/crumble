@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- A plate on the checked cloth. The letter is Oleo Script's (SIL Open Font License). -->
+  <clipPath id="edge"><rect width="1024" height="1024" /></clipPath>
+  <g clip-path="url(#edge)">
+    <rect width="1024" height="1024" fill="#fff6ea" />
+    <path d="M-64 0h128v1024h-128zM192 0h128v1024h-128zM448 0h128v1024h-128zM704 0h128v1024h-128zM960 0h128v1024h-128z" fill="#e8392c" fill-opacity="0.55" />
+    <path d="M0 -64h1024v128H0zM0 192h1024v128H0zM0 448h1024v128H0zM0 704h1024v128H0zM0 960h1024v128H0z" fill="#e8392c" fill-opacity="0.55" />
+  </g>
+  <circle cx="512" cy="512" r="372" fill="#151212" />
+  <circle cx="512" cy="512" r="318" fill="none" stroke="#fff6ea" stroke-width="12" />
+  <path fill="#fff6ea" d="M488.7 712.0Q428.9 712.0 391.8 668.8Q354.7 625.6 354.7 547.5Q354.7 484.9 378.8 431.4Q402.9 377.9 448.6 345.0Q494.3 312.0 547.2 312.0Q600.1 312.0 634.7 333.1Q669.3 354.1 669.3 388.2Q669.3 422.2 650.5 442.2Q628.3 442.2 599.5 433.3Q570.7 424.5 556.3 411.7L566.8 358.0Q555.2 352.4 544.1 352.4Q512.0 352.4 487.6 408.1Q463.2 463.8 463.2 538.6Q463.2 650.5 526.4 650.5Q564.1 650.5 610.6 609.5L636.7 635.5Q632.2 642.7 613.9 659.1Q595.7 675.4 579.3 685.4Q563.0 695.4 538.3 703.7Q513.7 712.0 488.7 712.0Z" />
+</svg>
