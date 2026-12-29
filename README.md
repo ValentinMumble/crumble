@@ -16,10 +16,10 @@ the color of its main tag.
 The screenshots show made-up recipes.
 
 - **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three, a tag narrows them down.
-- **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, by tag, or only the ones never made (marked "new").
-- **A recipe**: tick the ingredients, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made.
+- **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, or by tag.
+- **A recipe**: tick the ingredients, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made; one you forgot can be added later ("Yesterday" in one tap).
 - **Add** (`/add`): paste a recipe's text, in French or English. `src/split.ts` sorts it into ingredients, steps, time and people, to check before saving, and picks its first tags.
-- **Tags**: what is in it or what it needs (meat, rice, oven, grill), or your own.
+- **Tags**: what is in it or what it needs (chicken, rice, oven, grill), or your own.
 
 Private: the server answers only to the owner key (`OWNER_KEY`). Open the site once as `/#owner=<key>`, or paste the key
 on the first screen; it stays in that browser. The recipes last read open offline.

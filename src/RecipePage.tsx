@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import type {Recipe} from '../api/_lib/recipe';
+import {eveningBefore} from './dishes';
 import {dayText, lengthOf, madeText, timeText} from './format';
 import {follow, recipePath, type Go} from './route';
 import {TagChips} from './TagChips';
@@ -132,20 +133,15 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
             <ul>
               {[...madeOn].reverse().map(day => (
                 <li key={day}>
-                  {dayText(day, evening)}
+                  {dayText(day)}
                   <button className="link" disabled={busy} onClick={() => run(() => onMade(id, day, false))}>
-                    Remove<span className="sr-only"> {dayText(day, evening)}</span>
+                    Remove<span className="sr-only"> {dayText(day)}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <AnotherDay
-            evening={evening}
-            busy={busy}
-            isFirst={!madeOn.length}
-            onAdd={day => run(() => onMade(id, day, true))}
-          />
+          <AnotherDay evening={evening} busy={busy} madeOn={madeOn} onAdd={day => run(() => onMade(id, day, true))} />
         </section>
 
         <p className="actions">
@@ -165,10 +161,11 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
   );
 }
 
-type AnotherDayProps = {evening: string; busy: boolean; isFirst: boolean; onAdd: (day: string) => void};
+type AnotherDayProps = {evening: string; busy: boolean; madeOn: string[]; onAdd: (day: string) => void};
 
-function AnotherDay({evening, busy, isFirst, onAdd}: AnotherDayProps) {
+function AnotherDay({evening, busy, madeOn, onAdd}: AnotherDayProps) {
   const [day, setDay] = useState('');
+  const yesterday = eveningBefore(evening);
 
   return (
     <form
@@ -180,12 +177,33 @@ function AnotherDay({evening, busy, isFirst, onAdd}: AnotherDayProps) {
       }}
     >
       <label>
-        {isFirst ? 'Made it before? Pick the day' : 'Another day'}
-        <input type="date" required max={evening} value={day} onChange={event => setDay(event.target.value)} />
+        {madeOn.length ? 'Another day' : 'Made it before? Pick the day'}
+        {/* A date field writes its day the way the browser's language does (12/29/2026): ours is drawn over it.
+            Digits typed would follow that order too, so the day is picked in the calendar. */}
+        <span className="day-field">
+          <input
+            type="date"
+            required
+            max={evening}
+            value={day}
+            onChange={event => setDay(event.target.value)}
+            onClick={event => event.currentTarget.showPicker?.()}
+            onKeyDown={event => /^\d$/.test(event.key) && event.preventDefault()}
+          />
+          <span className={day ? undefined : 'unset'} aria-hidden="true">
+            {day ? dayText(day) : 'dd/mm/yyyy'}
+          </span>
+        </span>
       </label>
-      <button className="link" type="submit" disabled={busy || !day}>
-        Add this day
-      </button>
+      {!day && !madeOn.includes(yesterday) ? (
+        <button className="link" type="button" disabled={busy} onClick={() => onAdd(yesterday)}>
+          Yesterday
+        </button>
+      ) : (
+        <button className="link" type="submit" disabled={busy || !day}>
+          Add this day
+        </button>
+      )}
     </form>
   );
 }

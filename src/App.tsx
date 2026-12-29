@@ -108,7 +108,8 @@ export function App() {
         </a>
         <nav className="tabs" aria-label="Pages">
           {TABS.map(({tab, path, label}) => (
-            <a key={tab} {...tabLink(tab, path)}>
+            <a key={tab} className={'add' === tab ? 'add' : undefined} {...tabLink(tab, path)}>
+              {'add' === tab && ICONS.add}
               {label}
             </a>
           ))}

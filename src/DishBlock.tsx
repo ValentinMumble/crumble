@@ -10,8 +10,7 @@ type Props = {recipe: Recipe; evening: string; go: Go; isFirst?: boolean};
 /** A dish in a list, as a block in its main tag's color. Tonight's first one is the biggest. */
 export function DishBlock({recipe, evening, go, isFirst = false}: Props) {
   const {id, title, minutes, tags = []} = recipe;
-  const isNew = !lastMade(recipe);
-  const facts = [minutes && timeText(minutes), !isNew && madeText(recipe, evening)].filter(Boolean);
+  const facts = [minutes && timeText(minutes), lastMade(recipe) && madeText(recipe, evening)].filter(Boolean);
 
   return (
     <li>
@@ -26,7 +25,7 @@ export function DishBlock({recipe, evening, go, isFirst = false}: Props) {
         </span>
         <span className="about">
           {facts.length > 0 && <span className="facts">{facts.join(', ')}</span>}
-          <TagChips tags={tags} isNew={isNew} />
+          <TagChips tags={tags} />
         </span>
         {isFirst && (
           <svg className="arrow" viewBox="0 0 24 24" aria-hidden="true">

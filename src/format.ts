@@ -1,18 +1,12 @@
 import type {Course, Recipe} from '../api/_lib/recipe';
 import {lastMade} from './dishes';
 
-/** `2026-12-29` as "29 December", with the year when it is another one than `today`'s. */
-export function dayText(day: string, today: string): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
-  });
-}
+/** `2026-12-29` as "29/12/2026". */
+export const dayText = (day: string) => day.split('-').reverse().join('/');
 
-/** `2026-12-29` as "Tue 29 Dec". */
-export const shortDay = (day: string) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
+/** `2026-12-29` as "Tue 29/12/2026". */
+export const weekdayText = (day: string) =>
+  `${new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', {weekday: 'short'})} ${dayText(day)}`;
 
 /** How long a dish's name is: the shorter, the bigger it is written. */
 export const lengthOf = (title: string) => (title.length <= 12 ? 'short' : title.length <= 20 ? 'medium' : 'long');
@@ -28,7 +22,7 @@ export function madeText(recipe: Recipe, evening: string): string {
   const last = lastMade(recipe);
   if (!last) return 'never made';
 
-  return last === evening ? 'made tonight' : `last made ${dayText(last, evening)}`;
+  return last === evening ? 'made tonight' : `last made ${dayText(last)}`;
 }
 
 export const COURSE_NAMES: Record<Course, {one: string; many: string}> = {

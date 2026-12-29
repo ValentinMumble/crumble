@@ -26,6 +26,18 @@
   --tag: #dfe3ee;
 }
 
+[data-tag='pork'] {
+  --tag: #f584e6;
+}
+
+[data-tag='beef'] {
+  --tag: #f0507c;
+}
+
+[data-tag='chicken'] {
+  --tag: #c6e552;
+}
+
 [data-tag='meat'] {
   --tag: #ff5a47;
 }
@@ -458,11 +470,6 @@ a.block:active {
   line-height: 1.4;
 }
 
-.tags .new {
-  background: var(--on-color);
-  color: var(--tag);
-}
-
 /* ---------- Recipes ---------- */
 
 .finder {
@@ -480,23 +487,6 @@ a.block:active {
 
 .finder input[type='search'] {
   flex: 1 1 220px;
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 8px;
-  font-weight: 700;
-}
-
-input[type='checkbox'] {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--accent);
 }
 
 .page section {
@@ -632,7 +622,37 @@ input[type='checkbox'] {
   color: var(--quiet);
 }
 
-.form label:not(.check),
+.day-field {
+  display: block;
+  position: relative;
+}
+
+.day-field > span {
+  position: absolute;
+  inset: 0 auto 0 16px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.day-field > .unset {
+  color: var(--quiet);
+}
+
+/* Only the browser's own writing goes: its field and calendar stay. */
+.day-field input[type='date'] {
+  min-width: 170px;
+  color: transparent;
+}
+
+.day-field input::-webkit-datetime-edit,
+.day-field input::-webkit-date-and-time-value {
+  opacity: 0;
+}
+
+.form label,
 .locked label {
   display: block;
   margin-top: 20px;
@@ -810,7 +830,7 @@ legend {
 
   .topbar {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     max-width: 1000px;
     margin: 0 auto;
@@ -824,12 +844,35 @@ legend {
 
   .tabs {
     display: flex;
+    align-items: center;
     gap: 28px;
     font-weight: 800;
   }
 
   .tabs a[aria-current] {
     color: var(--accent);
+  }
+
+  .tabs .add,
+  .tabs .add[aria-current] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 0 18px 0 13px;
+    border-radius: 999px;
+    background: var(--go);
+    color: var(--on-color);
+  }
+
+  .tabs .add:active {
+    transform: scale(0.97);
+  }
+
+  .add svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 3;
   }
 
   .page {

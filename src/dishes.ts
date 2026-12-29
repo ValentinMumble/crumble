@@ -16,6 +16,14 @@ export function eveningOf(moment: Date): string {
   return `${evening.getFullYear()}-${pad(evening.getMonth() + 1)}-${pad(evening.getDate())}`;
 }
 
+/** The evening before that one. */
+export function eveningBefore(evening: string): string {
+  const day = new Date(`${evening}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 1);
+
+  return day.toISOString().slice(0, 10);
+}
+
 export const lastMade = (recipe: Recipe): string | null => recipe.madeOn.at(-1) ?? null;
 
 /** A number that looks random but is the same all evening, so the menu does not change each time the app opens. */

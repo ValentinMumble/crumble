@@ -2,7 +2,7 @@ import {useState} from 'react';
 import type {Recipe} from '../api/_lib/recipe';
 import {DishBlock} from './DishBlock';
 import {dishesFor, lastMade, menuAt, MENU_SIZE} from './dishes';
-import {shortDay} from './format';
+import {weekdayText} from './format';
 import {follow, type Go} from './route';
 import {TagPicker} from './TagPicker';
 import {hasTags, sortTags, tagsUsed, toggleTag} from './tags';
@@ -22,7 +22,7 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
     <div className="page tonight">
       <header className="head">
         <h1>Tonight</h1>
-        <p className="today">{shortDay(evening)}</p>
+        <p className="today">{weekdayText(evening)}</p>
       </header>
       {made.length > 0 && <p className="made">You made {made.map(({title}) => title).join(' and ')}.</p>}
       <TagPicker

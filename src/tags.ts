@@ -1,8 +1,11 @@
 import type {Recipe} from '../api/_lib/recipe';
 import {plain} from './format';
 
+/** The meats with their own tag; "meat" is for the others. */
+const MEATS = ['pork', 'beef', 'chicken'];
+
 /** The tags offered from the start: what is in the dish, then what it needs. Any other can be typed. */
-export const TAGS = ['meat', 'fish', 'veggie', 'pasta', 'rice', 'potatoes', 'oven', 'grill'];
+export const TAGS = [...MEATS, 'meat', 'fish', 'veggie', 'pasta', 'rice', 'potatoes', 'oven', 'grill'];
 
 /** The offered tags first, in their order, then the others by name. */
 export function sortTags(tags: string[]): string[] {
@@ -19,12 +22,19 @@ export const tagsUsed = (recipes: Recipe[]) => sortTags(recipes.flatMap(({tags =
 export const toggleTag = (tags: string[], tag: string) =>
   tags.includes(tag) ? tags.filter(known => known !== tag) : [...tags, tag];
 
-/** True when the recipe has every wanted tag: "meat" and "oven" asks for both. */
-export const hasTags = ({tags = []}: Recipe, wanted: string[]) => wanted.every(tag => tags.includes(tag));
+/** True when the recipe has every wanted tag: "meat" and "oven" asks for both. "meat" finds every kind of it. */
+export const hasTags = ({tags = []}: Recipe, wanted: string[]) =>
+  wanted.every(tag => tags.includes(tag) || ('meat' === tag && MEATS.some(meat => tags.includes(meat))));
+
+/** A meat, not the stock made of it. */
+const meatSign = (words: string) => new RegExp(`(?<!bouillon de )\\b(?:${words})\\b(?! (?:stock|broth))`);
 
 /** Words that give a tag away, in French or English, without accents. "Four" alone is also the number in English. */
 const SIGNS: Record<string, RegExp> = {
-  meat: /(?<!bouillon de )\b(?:poulet|boeuf|porc|agneau|veau|canard|dinde|viande|lardons?|jambon|saucisses?|chorizo|bacon|chicken|beef|pork|lamb|duck|turkey|ham|sausages?)\b(?! (?:stock|broth))/,
+  pork: meatSign('porc|lardons?|jambon|saucisses?|chorizo|bacon|pork|ham|sausages?'),
+  beef: meatSign('boeuf|beef'),
+  chicken: meatSign('poulet|chicken'),
+  meat: meatSign('agneau|veau|canard|dinde|viande|lamb|veal|duck|turkey'),
   fish: /(?<!sauce )\b(?:poissons?|saumon|thon|cabillaud|colin|truite|sardines?|crevettes?|fish|salmon|tuna|cod|trout|shrimps?|prawns?)\b(?! sauce)/,
   pasta: /\b(?:pates|pasta|spaghettis?|tagliatelles?|penne|lasagnes?|macaronis?|linguine|gnocchis?)\b/,
   rice: /(?<!vinaigre de )\b(?:riz|rice|risotto)\b(?! vinegar)/,

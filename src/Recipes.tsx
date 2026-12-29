@@ -1,7 +1,6 @@
 import {useState} from 'react';
 import {COURSES, type Recipe} from '../api/_lib/recipe';
 import {DishBlock} from './DishBlock';
-import {lastMade} from './dishes';
 import {COURSE_NAMES, plain} from './format';
 import type {Go} from './route';
 import {TagPicker} from './TagPicker';
@@ -12,10 +11,9 @@ type Props = {recipes: Recipe[]; evening: string; go: Go; wanted: string[]; onWa
 /** Every recipe, by course. */
 export function Recipes({recipes, evening, go, wanted, onWanted}: Props) {
   const [search, setSearch] = useState('');
-  const [onlyNew, setOnlyNew] = useState(false);
   const words = plain(search).split(/\s+/).filter(Boolean);
   const found = recipes
-    .filter(recipe => hasTags(recipe, wanted) && (!onlyNew || !lastMade(recipe)))
+    .filter(recipe => hasTags(recipe, wanted))
     .filter(recipe => {
       const text = plain([recipe.title, ...recipe.ingredients].join(' '));
       return words.every(word => text.includes(word));
@@ -40,10 +38,6 @@ export function Recipes({recipes, evening, go, wanted, onWanted}: Props) {
             picked={wanted}
             onToggle={tag => onWanted(toggleTag(wanted, tag))}
           />
-          <label className="check">
-            <input type="checkbox" checked={onlyNew} onChange={event => setOnlyNew(event.target.checked)} />
-            Only new ones
-          </label>
         </div>
       )}
       {!found.length && (
