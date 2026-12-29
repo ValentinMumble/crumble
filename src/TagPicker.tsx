@@ -9,6 +9,7 @@ export function TagPicker({tags, picked, onToggle, label}: Props) {
           key={tag}
           type="button"
           className="chip"
+          data-tag={tag}
           aria-pressed={picked.includes(tag)}
           onClick={() => onToggle(tag)}
         >

@@ -1,7 +1,9 @@
 import {useEffect, useState} from 'react';
 import type {Recipe} from '../api/_lib/recipe';
-import {dayText, madeText, timeText} from './format';
+import {dayText, lengthOf, madeText, timeText} from './format';
 import {follow, recipePath, type Go} from './route';
+import {TagChips} from './TagChips';
+import {mainTag} from './tags';
 
 /** Keeps the screen on while a recipe is open: hands are busy. The phone lets go of it when the app is left. */
 function useScreenOn() {
@@ -44,7 +46,7 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
 
   const {id, title, minutes, servings, ingredients, steps, notes, madeOn, tags = []} = recipe;
   const madeTonight = madeOn.includes(evening);
-  const facts = [minutes && timeText(minutes), servings && `for ${servings}`, ...tags, madeText(recipe, evening)];
+  const facts = [minutes && timeText(minutes), servings && `for ${servings}`, madeText(recipe, evening)];
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -65,96 +67,100 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
 
   return (
     <article className="page recipe">
-      <h1>{title}</h1>
-      <p className="quiet facts">{facts.filter(Boolean).join(', ')}</p>
-
-      <div className="columns">
+      <header className="block" data-tag={mainTag(tags)}>
+        <h1 className="dish" data-length={lengthOf(title)} lang="fr">
+          {title}
+        </h1>
+        <p className="facts">{facts.filter(Boolean).join(', ')}</p>
+        <TagChips tags={tags} />
         {ingredients.length > 0 && (
-          <section>
-            <h2>Ingredients</h2>
-            <ul className="ingredients">
-              {ingredients.map((line, index) =>
-                line.endsWith(':') ? (
-                  <li key={index} className="heading">
-                    {line.replace(/\s*:$/, '')}
-                  </li>
-                ) : (
-                  <li key={index}>
-                    <label>
-                      <input type="checkbox" checked={ready.has(index)} onChange={() => toggle(index)} />
-                      <span>{line}</span>
-                    </label>
-                  </li>
-                ),
-              )}
-            </ul>
-          </section>
-        )}
-        {steps.length > 0 && (
-          <section>
-            <h2>Steps</h2>
-            <ol className="steps">
-              {steps.map((line, index) => (
-                <li key={index}>{line}</li>
-              ))}
-            </ol>
-          </section>
-        )}
-      </div>
-      {notes && (
-        <section>
-          <h2>Notes</h2>
-          <p className="notes">{notes}</p>
-        </section>
-      )}
-
-      <button
-        className={`button${madeTonight ? ' done' : ''}`}
-        disabled={busy}
-        onClick={() => run(() => onMade(id, evening, !madeTonight))}
-      >
-        {madeTonight ? 'Made tonight. Take it back' : 'I made it tonight'}
-      </button>
-      {problem && (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
-
-      <section className="history">
-        <h2>Made on</h2>
-        {madeOn.length > 0 && (
-          <ul>
-            {[...madeOn].reverse().map(day => (
-              <li key={day}>
-                {dayText(day, evening)}
-                <button className="link" disabled={busy} onClick={() => run(() => onMade(id, day, false))}>
-                  Remove<span className="sr-only"> {dayText(day, evening)}</span>
-                </button>
-              </li>
-            ))}
+          <ul className="ingredients" aria-label="Ingredients">
+            {ingredients.map((line, index) =>
+              line.endsWith(':') ? (
+                <li key={index} className="heading">
+                  {line.replace(/\s*:$/, '')}
+                </li>
+              ) : (
+                <li key={index}>
+                  <label>
+                    <input
+                      className="sr-only"
+                      type="checkbox"
+                      checked={ready.has(index)}
+                      onChange={() => toggle(index)}
+                    />
+                    <span>{line}</span>
+                  </label>
+                </li>
+              ),
+            )}
           </ul>
         )}
-        <AnotherDay
-          evening={evening}
-          busy={busy}
-          isFirst={!madeOn.length}
-          onAdd={day => run(() => onMade(id, day, true))}
-        />
-      </section>
+      </header>
 
-      <p className="actions">
-        <a href={`${recipePath(id)}/edit`} onClick={follow(go, `${recipePath(id)}/edit`)}>
-          Edit
-        </a>
+      <div className="method">
+        {steps.length > 0 && (
+          <ol className="steps" aria-label="Steps">
+            {steps.map((line, index) => (
+              <li key={index}>{line}</li>
+            ))}
+          </ol>
+        )}
+        {notes && (
+          <section>
+            <h2>Notes</h2>
+            <p className="notes">{notes}</p>
+          </section>
+        )}
+
         <button
-          className="link"
+          className={`button${madeTonight ? ' done' : ''}`}
           disabled={busy}
-          onClick={() => window.confirm(`Delete "${title}" for good?`) && run(() => onRemove(id))}
+          onClick={() => run(() => onMade(id, evening, !madeTonight))}
         >
-          Delete
+          {madeTonight ? 'Made tonight. Take it back' : 'I made it tonight'}
         </button>
-      </p>
+        {problem && (
+          <p className="problem" role="alert">
+            {problem}
+          </p>
+        )}
+
+        <section className="history">
+          <h2>Made on</h2>
+          {madeOn.length > 0 && (
+            <ul>
+              {[...madeOn].reverse().map(day => (
+                <li key={day}>
+                  {dayText(day, evening)}
+                  <button className="link" disabled={busy} onClick={() => run(() => onMade(id, day, false))}>
+                    Remove<span className="sr-only"> {dayText(day, evening)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <AnotherDay
+            evening={evening}
+            busy={busy}
+            isFirst={!madeOn.length}
+            onAdd={day => run(() => onMade(id, day, true))}
+          />
+        </section>
+
+        <p className="actions">
+          <a href={`${recipePath(id)}/edit`} onClick={follow(go, `${recipePath(id)}/edit`)}>
+            Edit
+          </a>
+          <button
+            className="link"
+            disabled={busy}
+            onClick={() => window.confirm(`Delete "${title}" for good?`) && run(() => onRemove(id))}
+          >
+            Delete
+          </button>
+        </p>
+      </div>
     </article>
   );
 }

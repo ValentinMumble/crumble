@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {COURSES, type Recipe} from '../api/_lib/recipe';
-import {DishRow} from './DishRow';
+import {DishBlock} from './DishBlock';
 import {lastMade} from './dishes';
 import {COURSE_NAMES, plain} from './format';
 import type {Go} from './route';
@@ -56,9 +56,9 @@ export function Recipes({recipes, evening, go, wanted, onWanted}: Props) {
           dishes.length > 0 && (
             <section key={course}>
               <h2>{COURSE_NAMES[course].many}</h2>
-              <ul className="dishes">
+              <ul className="stall">
                 {dishes.map(recipe => (
-                  <DishRow key={recipe.id} recipe={recipe} evening={evening} go={go} />
+                  <DishBlock key={recipe.id} recipe={recipe} evening={evening} go={go} />
                 ))}
               </ul>
             </section>

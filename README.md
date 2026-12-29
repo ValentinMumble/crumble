@@ -1,6 +1,7 @@
 # Crumble
 
-My recipes, and what to cook tonight. A web app for the phone's home screen, always dark, on a checked tablecloth.
+My recipes, and what to cook tonight. A web app for the phone's home screen, always dark, each dish a block in
+the color of its main tag.
 
 - **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three, a tag narrows them down.
 - **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, by tag, or only the ones never made (marked "new").

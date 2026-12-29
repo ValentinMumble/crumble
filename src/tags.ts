@@ -11,6 +11,9 @@ export function sortTags(tags: string[]): string[] {
   return [...new Set(tags)].sort((one, other) => rank(one) - rank(other) || one.localeCompare(other, 'fr'));
 }
 
+/** The tag that gives a dish its color. */
+export const mainTag = (tags: string[]): string | undefined => sortTags(tags)[0];
+
 export const tagsUsed = (recipes: Recipe[]) => sortTags(recipes.flatMap(({tags = []}) => tags));
 
 export const toggleTag = (tags: string[], tag: string) =>

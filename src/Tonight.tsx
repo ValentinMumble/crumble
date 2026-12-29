@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import type {Recipe} from '../api/_lib/recipe';
-import {DishRow} from './DishRow';
+import {DishBlock} from './DishBlock';
 import {dishesFor, lastMade, menuAt, MENU_SIZE} from './dishes';
+import {shortDay} from './format';
 import {follow, type Go} from './route';
 import {TagPicker} from './TagPicker';
 import {hasTags, sortTags, tagsUsed, toggleTag} from './tags';
@@ -19,7 +20,10 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
 
   return (
     <div className="page tonight">
-      <h1>Tonight we eat</h1>
+      <header className="head">
+        <h1>Tonight</h1>
+        <p className="today">{shortDay(evening)}</p>
+      </header>
       {made.length > 0 && <p className="made">You made {made.map(({title}) => title).join(' and ')}.</p>}
       <TagPicker
         label="Only with"
@@ -32,9 +36,9 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
       />
 
       {dishes.length > 0 ? (
-        <ul className="dishes" aria-live="polite">
-          {menuAt(dishes, page).map(recipe => (
-            <DishRow key={recipe.id} recipe={recipe} evening={evening} go={go} />
+        <ul className="menu" aria-live="polite">
+          {menuAt(dishes, page).map((recipe, index) => (
+            <DishBlock key={recipe.id} recipe={recipe} evening={evening} go={go} isFirst={!index} />
           ))}
         </ul>
       ) : wanted.length > 0 ? (
@@ -49,7 +53,7 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
       )}
 
       {dishes.length > MENU_SIZE && (
-        <button className="button" onClick={() => setPage(current => current + 1)}>
+        <button className="button plain" onClick={() => setPage(current => current + 1)}>
           Pick again
         </button>
       )}

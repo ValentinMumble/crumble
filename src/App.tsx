@@ -125,12 +125,11 @@ export function App() {
         </p>
       )}
 
-      <div className={`cloth${'tonight' === route.tab ? ' big' : ''}`} />
       <main>
         {'add' === route.tab ? (
           <RecipeForm key="add" ownTags={ownTags} onSave={draft => save(crypto.randomUUID(), draft)} />
         ) : !list ? (
-          'loading' === status && <p className="page quiet">Laying the table…</p>
+          'loading' === status && <p className="page quiet">Setting up the stall…</p>
         ) : route.id ? (
           !open ? (
             <p className="page quiet">This recipe is not here any more.</p>
