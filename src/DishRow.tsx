@@ -3,10 +3,11 @@ import {madeText, timeText} from './format';
 import {lastMade} from './dishes';
 import {follow, recipePath, type Go} from './route';
 
-/** A dish in a list: its name, its time and when it was last made, or a "new" tag when it never was. */
+/** A dish in a list: its name, its time, its tags and when it was last made, or a "new" tag when it never was. */
 export function DishRow({recipe, evening, go}: {recipe: Recipe; evening: string; go: Go}) {
   const isNew = !lastMade(recipe);
-  const facts = [recipe.minutes && timeText(recipe.minutes), !isNew && madeText(recipe, evening)].filter(Boolean);
+  const {minutes, tags = []} = recipe;
+  const facts = [minutes && timeText(minutes), ...tags, !isNew && madeText(recipe, evening)].filter(Boolean);
 
   return (
     <li>

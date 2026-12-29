@@ -49,6 +49,17 @@ describe('/api/recipes', () => {
     expect((await list()).recipes[0].madeOn).toEqual(['2026-11-02']);
   });
 
+  it('tidies the tags, and keeps them when an older page sends none', async () => {
+    await PUT(send('PUT', {id: 'dahl', ...draft, tags: [' Rice ', 'rice', 'oven']}));
+    expect((await list()).recipes[0].tags).toEqual(['rice', 'oven']);
+    await PUT(send('PUT', {id: 'dahl', ...draft}));
+    expect((await list()).recipes[0].tags).toEqual(['rice', 'oven']);
+    await PUT(send('PUT', {id: 'dahl', ...draft, tags: []}));
+    expect((await list()).recipes[0].tags).toEqual([]);
+    expect((await PUT(send('PUT', {id: 'dahl', ...draft, tags: ['a'.repeat(31)]}))).status).toBe(400);
+    expect((await PUT(send('PUT', {id: 'dahl', ...draft, tags: 'rice'}))).status).toBe(400);
+  });
+
   it('removes a recipe', async () => {
     await PUT(send('PUT', {id: 'dahl', ...draft}));
     await DELETE(new Request(`${ADDRESS}?id=dahl`, {method: 'DELETE'}));

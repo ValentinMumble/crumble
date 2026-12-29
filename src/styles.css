@@ -296,6 +296,41 @@ button {
   line-height: 1.2;
 }
 
+/* ---------- Tags ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips:empty {
+  display: none;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-tomato);
+}
+
+.tonight .chips {
+  margin-top: 18px;
+}
+
+.finder .chips {
+  flex-basis: 100%;
+  margin-top: 4px;
+}
+
 /* ---------- Recipes ---------- */
 
 .finder {
@@ -455,6 +490,27 @@ textarea:focus-visible {
 
 textarea {
   resize: vertical;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--quiet);
+  font-weight: 700;
+}
+
+.new-tag {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 6px;
 }
 
 .paste {

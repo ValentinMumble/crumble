@@ -9,6 +9,7 @@ import {Recipes} from './Recipes';
 import {follow, recipePath, TABS, useRoute, type Tab} from './route';
 import {Tonight} from './Tonight';
 import {eveningOf} from './dishes';
+import {tagsUsed} from './tags';
 
 const CACHE_KEY = 'recipes';
 /** Coming back to the app asks for changes, at most this often. */
@@ -20,6 +21,8 @@ export function App() {
   const [list, setList] = useState<RecipeList | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [evening, setEvening] = useState(() => eveningOf(new Date()));
+  /** The tags to filter by, kept here so they are still on when coming back from a recipe. */
+  const [wanted, setWanted] = useState<string[]>([]);
   const [route, go] = useRoute();
   const latest = useRef<RecipeList | null>(null);
   const refreshedAt = useRef(0);
@@ -90,6 +93,7 @@ export function App() {
   if ('locked' === status) return <Locked onKey={refresh} />;
 
   const open = route.id ? list?.recipes.find(recipe => recipe.id === route.id) : undefined;
+  const ownTags = tagsUsed(list?.recipes ?? []);
   const tabLink = (tab: Tab, path: string) => ({
     href: path,
     'aria-current': tab === route.tab ? ('page' as const) : undefined,
@@ -124,21 +128,21 @@ export function App() {
       <div className={`cloth${'tonight' === route.tab ? ' big' : ''}`} />
       <main>
         {'add' === route.tab ? (
-          <RecipeForm key="add" onSave={draft => save(crypto.randomUUID(), draft)} />
+          <RecipeForm key="add" ownTags={ownTags} onSave={draft => save(crypto.randomUUID(), draft)} />
         ) : !list ? (
           'loading' === status && <p className="page quiet">Laying the table…</p>
         ) : route.id ? (
           !open ? (
             <p className="page quiet">This recipe is not here any more.</p>
           ) : route.editing ? (
-            <RecipeForm key={open.id} recipe={open} onSave={draft => save(open.id, draft)} />
+            <RecipeForm key={open.id} recipe={open} ownTags={ownTags} onSave={draft => save(open.id, draft)} />
           ) : (
             <RecipePage key={open.id} recipe={open} evening={evening} go={go} onMade={mark} onRemove={remove} />
           )
         ) : 'recipes' === route.tab ? (
-          <Recipes recipes={list.recipes} evening={evening} go={go} />
+          <Recipes recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
         ) : (
-          <Tonight recipes={list.recipes} evening={evening} go={go} />
+          <Tonight recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
         )}
       </main>
 

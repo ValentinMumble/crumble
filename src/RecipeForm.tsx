@@ -2,6 +2,8 @@ import {useEffect, useState, type ClipboardEvent} from 'react';
 import {COURSES, type Course, type Draft, type Recipe} from '../api/_lib/recipe';
 import {COURSE_NAMES, parseMinutes, parseServings, timeText} from './format';
 import {splitRecipe} from './split';
+import {TagPicker} from './TagPicker';
+import {guessTags, sortTags, TAGS, toggleTag} from './tags';
 
 /** The form as typed: a line per ingredient and per step, and numbers as text so "1 h" can be on its way to "1 h 10". */
 type Fields = {
@@ -12,6 +14,7 @@ type Fields = {
   ingredients: string;
   steps: string;
   notes: string;
+  tags?: string[];
 };
 /** A new recipe starts as text to paste, then becomes fields. */
 type Typed = {text: string; fields: Fields | null};
@@ -24,6 +27,7 @@ const toFields = (draft: Draft): Fields => ({
   ingredients: draft.ingredients.join('\n'),
   steps: draft.steps.join('\n'),
   notes: draft.notes,
+  tags: draft.tags,
 });
 
 const toLines = (text: string) =>
@@ -52,8 +56,11 @@ const keepTyped = (typed: Typed) => {
   }
 };
 
-export function RecipeForm({recipe, onSave}: {recipe?: Recipe; onSave: (draft: Draft) => Promise<void>}) {
+type Props = {recipe?: Recipe; ownTags: string[]; onSave: (draft: Draft) => Promise<void>};
+
+export function RecipeForm({recipe, ownTags, onSave}: Props) {
   const [typed, setTyped] = useState<Typed>(() => (recipe ? {text: '', fields: toFields(recipe)} : readTyped()));
+  const [newTag, setNewTag] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const {text, fields} = typed;
@@ -63,7 +70,7 @@ export function RecipeForm({recipe, onSave}: {recipe?: Recipe; onSave: (draft: D
   }, [recipe, typed]);
 
   const split = (pasted: string) => {
-    setTyped({text: pasted, fields: toFields(splitRecipe(pasted))});
+    setTyped({text: pasted, fields: toFields({...splitRecipe(pasted), tags: guessTags(pasted)})});
     window.scrollTo({top: 0});
   };
 
@@ -103,6 +110,13 @@ export function RecipeForm({recipe, onSave}: {recipe?: Recipe; onSave: (draft: D
   const change = (changed: Partial<Fields>) => setTyped({text, fields: {...fields, ...changed}});
   const minutes = parseMinutes(fields.minutes);
   const servings = parseServings(fields.servings);
+  const {tags = []} = fields;
+  /** The picked tags with the one being typed, so it is saved even when "Add" was not tapped. */
+  const withNewTag = () => sortTags([...tags, newTag.trim().toLowerCase()].filter(Boolean));
+  const addTag = () => {
+    change({tags: withNewTag()});
+    setNewTag('');
+  };
 
   const save = async () => {
     if (!fields.title.trim()) return setProblem('Give the recipe a name');
@@ -119,6 +133,7 @@ export function RecipeForm({recipe, onSave}: {recipe?: Recipe; onSave: (draft: D
         ingredients: toLines(fields.ingredients),
         steps: toLines(fields.steps),
         notes: fields.notes,
+        tags: withNewTag(),
       });
       if (!recipe) keepTyped(EMPTY);
     } catch (error) {
@@ -174,6 +189,32 @@ export function RecipeForm({recipe, onSave}: {recipe?: Recipe; onSave: (draft: D
           />
         </label>
       </div>
+      <fieldset>
+        <legend>Tags</legend>
+        <TagPicker
+          label="Tags"
+          tags={sortTags([...TAGS, ...ownTags, ...tags])}
+          picked={tags}
+          onToggle={tag => change({tags: sortTags(toggleTag(tags, tag))})}
+        />
+        <div className="new-tag">
+          <input
+            value={newTag}
+            maxLength={30}
+            placeholder="Your own tag"
+            aria-label="Your own tag"
+            onChange={event => setNewTag(event.target.value)}
+            onKeyDown={event => {
+              if ('Enter' !== event.key) return;
+              event.preventDefault();
+              addTag();
+            }}
+          />
+          <button className="link" type="button" disabled={!newTag.trim()} onClick={addTag}>
+            Add
+          </button>
+        </div>
+      </fieldset>
       <label>
         Ingredients, one a line
         <textarea

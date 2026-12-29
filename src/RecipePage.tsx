@@ -42,9 +42,9 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
   const [problem, setProblem] = useState('');
   useScreenOn();
 
-  const {id, title, minutes, servings, ingredients, steps, notes, madeOn} = recipe;
+  const {id, title, minutes, servings, ingredients, steps, notes, madeOn, tags = []} = recipe;
   const madeTonight = madeOn.includes(evening);
-  const facts = [minutes && timeText(minutes), servings && `for ${servings}`, madeText(recipe, evening)];
+  const facts = [minutes && timeText(minutes), servings && `for ${servings}`, ...tags, madeText(recipe, evening)];
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);

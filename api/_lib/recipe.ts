@@ -14,6 +14,8 @@ export type Draft = {
   ingredients: string[];
   steps: string[];
   notes: string;
+  /** What is in it or what it needs: rice, meat, oven. Missing on a recipe saved before tags. */
+  tags?: string[];
 };
 
 export type Recipe = Draft & {
@@ -27,6 +29,8 @@ export type RecipeList = {version: string; recipes: Recipe[]};
 
 const LINES_MAX = 100;
 const LINE_MAX = 3000;
+const TAGS_MAX = 20;
+const TAG_MAX = 30;
 
 const wholeNumber = (value: unknown, most: number) =>
   null === value || (Number.isInteger(value) && (value as number) >= 1 && (value as number) <= most);
@@ -36,9 +40,15 @@ const lines = (value: unknown) =>
   value.length <= LINES_MAX &&
   value.every(line => 'string' === typeof line && line.trim() && line.length <= LINE_MAX);
 
+const areTags = (value: unknown) =>
+  undefined === value ||
+  (Array.isArray(value) &&
+    value.length <= TAGS_MAX &&
+    value.every(tag => 'string' === typeof tag && tag.trim() && tag.trim().length <= TAG_MAX));
+
 /** The first thing wrong with a recipe, in words to show, or null. */
 export function problemWith(draft: Partial<Record<keyof Draft, unknown>>): string | null {
-  const {title, course, minutes, servings, ingredients, steps, notes} = draft;
+  const {title, course, minutes, servings, ingredients, steps, notes, tags} = draft;
   if ('string' !== typeof title || !title.trim()) return 'Give the recipe a name';
   if (title.length > 200) return 'The name is too long';
   if (!COURSES.includes(course as Course)) return 'Pick a course';
@@ -47,6 +57,7 @@ export function problemWith(draft: Partial<Record<keyof Draft, unknown>>): strin
   if (!lines(ingredients)) return 'The ingredients are too long';
   if (!lines(steps)) return 'The steps are too long';
   if ('string' !== typeof notes || notes.length > 10_000) return 'The notes are too long';
+  if (!areTags(tags)) return `Use at most ${TAGS_MAX} tags, of ${TAG_MAX} letters each`;
 
   return null;
 }
@@ -60,6 +71,7 @@ export const cleanDraft = (draft: Draft): Draft => ({
   ingredients: draft.ingredients.map(line => line.trim()),
   steps: draft.steps.map(line => line.trim()),
   notes: draft.notes.trim(),
+  tags: [...new Set((draft.tags ?? []).map(tag => tag.trim().toLowerCase()))],
 });
 
 export const isDay = (value: unknown): value is string =>

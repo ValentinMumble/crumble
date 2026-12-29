@@ -2,10 +2,11 @@
 
 My recipes, and what to cook tonight. A web app for the phone's home screen, always dark, on a checked tablecloth.
 
-- **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three.
-- **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, or only the ones never made (tagged "new").
+- **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three, a tag narrows them down.
+- **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, by tag, or only the ones never made (marked "new").
 - **A recipe**: tick the ingredients, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made.
-- **Add** (`/add`): paste a recipe's text, in French or English. `src/split.ts` sorts it into ingredients, steps, time and people, to check before saving.
+- **Add** (`/add`): paste a recipe's text, in French or English. `src/split.ts` sorts it into ingredients, steps, time and people, to check before saving, and picks its first tags.
+- **Tags**: what is in it or what it needs (meat, rice, oven, grill), or your own.
 
 Private: the server answers only to the owner key (`OWNER_KEY`). Open the site once as `/#owner=<key>`, or paste the key
 on the first screen; it stays in that browser. The recipes last read open offline.
