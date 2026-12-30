@@ -3,6 +3,7 @@ import type {Recipe} from '../api/_lib/recipe';
 import {DishBlock} from './DishBlock';
 import {dishesFor, lastMade, menuAt, MENU_SIZE} from './dishes';
 import {weekdayText} from './format';
+import {PickAgain} from './PickAgain';
 import {follow, type Go} from './route';
 import {TagPicker} from './TagPicker';
 import {hasTags, sortTags, tagsUsed, toggleTag} from './tags';
@@ -36,7 +37,7 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
       />
 
       {dishes.length > 0 ? (
-        <ul className="menu" aria-live="polite">
+        <ul className={`menu${page ? ' served' : ''}`} aria-live="polite">
           {menuAt(dishes, page).map((recipe, index) => (
             <DishBlock key={recipe.id} recipe={recipe} evening={evening} go={go} isFirst={!index} />
           ))}
@@ -52,11 +53,7 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
         </>
       )}
 
-      {dishes.length > MENU_SIZE && (
-        <button className="button plain" onClick={() => setPage(current => current + 1)}>
-          Pick again
-        </button>
-      )}
+      {dishes.length > MENU_SIZE && <PickAgain onPick={() => setPage(current => current + 1)} />}
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react';
-import type {Recipe} from '../api/_lib/recipe';
+import type {Draft, Recipe} from '../api/_lib/recipe';
 import {eveningBefore} from './dishes';
 import {dayText, lengthOf, madeText, timeText} from './format';
+import {EditableTitle, NewIngredient} from './QuickEdit';
 import {follow, recipePath, type Go} from './route';
 import {TagChips} from './TagChips';
 import {mainTag} from './tags';
@@ -37,12 +38,15 @@ type Props = {
   go: Go;
   onMade: (id: string, day: string, made: boolean) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
+  onChange: (id: string, edit: (recipe: Recipe) => Partial<Draft>) => Promise<void>;
 };
 
-export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
+export function RecipePage({recipe, evening, go, onMade, onRemove, onChange}: Props) {
   const [ready, setReady] = useState<ReadonlySet<number>>(new Set());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  /** Why the name or an ingredient changed here is not saved. */
+  const [unsaved, setUnsaved] = useState('');
   useScreenOn();
 
   const {id, title, minutes, servings, ingredients, steps, notes, madeOn, tags = []} = recipe;
@@ -59,6 +63,16 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
     }
     setBusy(false);
   };
+  const change = async (edit: (recipe: Recipe) => Partial<Draft>): Promise<boolean> => {
+    setUnsaved('');
+    try {
+      await onChange(id, edit);
+      return true;
+    } catch (error) {
+      setUnsaved((error as Error).message);
+      return false;
+    }
+  };
   const toggle = (index: number) =>
     setReady(current => {
       const next = new Set(current);
@@ -70,32 +84,38 @@ export function RecipePage({recipe, evening, go, onMade, onRemove}: Props) {
     <article className="page recipe">
       <header className="block" data-tag={mainTag(tags)}>
         <h1 className="dish" data-length={lengthOf(title)} lang="fr">
-          {title}
+          <EditableTitle title={title} onRename={renamed => change(() => ({title: renamed}))} />
         </h1>
         <p className="facts">{facts.filter(Boolean).join(', ')}</p>
         <TagChips tags={tags} />
-        {ingredients.length > 0 && (
-          <ul className="ingredients" aria-label="Ingredients">
-            {ingredients.map((line, index) =>
-              line.endsWith(':') ? (
-                <li key={index} className="heading">
-                  {line.replace(/\s*:$/, '')}
-                </li>
-              ) : (
-                <li key={index}>
-                  <label>
-                    <input
-                      className="sr-only"
-                      type="checkbox"
-                      checked={ready.has(index)}
-                      onChange={() => toggle(index)}
-                    />
-                    <span>{line}</span>
-                  </label>
-                </li>
-              ),
-            )}
-          </ul>
+        <ul className="ingredients" aria-label="Ingredients">
+          {ingredients.map((line, index) =>
+            line.endsWith(':') ? (
+              <li key={index} className="heading">
+                {line.replace(/\s*:$/, '')}
+              </li>
+            ) : (
+              <li key={index}>
+                <label>
+                  <input
+                    className="sr-only"
+                    type="checkbox"
+                    checked={ready.has(index)}
+                    onChange={() => toggle(index)}
+                  />
+                  <span>{line}</span>
+                </label>
+              </li>
+            ),
+          )}
+          <li>
+            <NewIngredient onAdd={line => change(known => ({ingredients: [...known.ingredients, line]}))} />
+          </li>
+        </ul>
+        {unsaved && (
+          <p className="unsaved" role="alert">
+            Not saved. {unsaved}
+          </p>
         )}
       </header>
 

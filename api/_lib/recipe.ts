@@ -14,7 +14,7 @@ export type Draft = {
   ingredients: string[];
   steps: string[];
   notes: string;
-  /** What is in it or what it needs: rice, meat, oven. Missing on a recipe saved before tags. */
+  /** What is in it or what it needs: rice, pork, oven. Missing on a recipe saved before tags. */
   tags?: string[];
 };
 

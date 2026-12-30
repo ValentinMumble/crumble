@@ -15,9 +15,9 @@ the color of its main tag.
 
 The screenshots show made-up recipes.
 
-- **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" shows the next three, a tag narrows them down.
+- **Tonight** (`/`): three mains, first the ones never made, then the ones made longest ago; nothing from the last two weeks. "Pick again" tosses the frying pan and shows the next three, a tag narrows them down.
 - **Recipes** (`/recipes`): all of them by course, searched by dish or ingredient, or by tag.
-- **A recipe**: tick the ingredients, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made; one you forgot can be added later ("Yesterday" in one tap).
+- **A recipe**: tap its name to change it, add ingredients one after the other, tick them off, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made; one you forgot can be added later ("Yesterday" in one tap).
 - **Add** (`/add`): paste a recipe's text, in French or English. `src/split.ts` sorts it into ingredients, steps, time and people, to check before saving, and picks its first tags.
 - **Tags**: what is in it or what it needs (chicken, rice, oven, grill), or your own.
 

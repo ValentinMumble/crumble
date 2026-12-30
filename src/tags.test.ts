@@ -13,7 +13,7 @@ describe('guessTags', () => {
     ]);
     expect(guessTags('Salmon with rice\nPreheat the oven')).toEqual(['fish', 'rice', 'oven']);
     expect(guessTags('Bœuf bourguignon')).toEqual(['beef']);
-    expect(guessTags('Chicken curry, or lamb')).toEqual(['chicken', 'meat']);
+    expect(guessTags('Chicken curry')).toEqual(['chicken']);
     expect(guessTags('Pâtes au pesto')).toEqual(['pasta']);
     expect(guessTags('Croque-monsieur')).toEqual(['grill']);
   });
@@ -25,11 +25,9 @@ describe('guessTags', () => {
 });
 
 it('asks for every wanted tag, and takes recipes saved before tags', () => {
-  expect(hasTags(tagged(['meat', 'oven']), ['meat', 'oven'])).toBe(true);
-  expect(hasTags(tagged(['meat']), ['meat', 'oven'])).toBe(false);
-  expect(hasTags(tagged(), ['meat'])).toBe(false);
-  expect(hasTags(tagged(['chicken']), ['meat'])).toBe(true);
-  expect(hasTags(tagged(['meat']), ['chicken'])).toBe(false);
+  expect(hasTags(tagged(['pork', 'oven']), ['pork', 'oven'])).toBe(true);
+  expect(hasTags(tagged(['pork']), ['pork', 'oven'])).toBe(false);
+  expect(hasTags(tagged(), ['pork'])).toBe(false);
   expect(hasTags(tagged(), [])).toBe(true);
 });
 
@@ -40,5 +38,5 @@ it('lists the tags in use once each, own ones last', () => {
     'apéro',
     'soup',
   ]);
-  expect(sortTags(['grill', 'meat', 'grill'])).toEqual(['meat', 'grill']);
+  expect(sortTags(['grill', 'pork', 'grill'])).toEqual(['pork', 'grill']);
 });

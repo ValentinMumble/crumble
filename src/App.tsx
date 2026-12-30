@@ -26,6 +26,7 @@ export function App() {
   const [route, go] = useRoute();
   const latest = useRef<RecipeList | null>(null);
   const refreshedAt = useRef(0);
+  const lastChange = useRef(Promise.resolve());
 
   const show = useCallback((next: RecipeList) => {
     latest.current = next;
@@ -83,6 +84,18 @@ export function App() {
     await replace(id, await saveRecipe(id, draft));
     go(recipePath(id), {replace: true});
   };
+  /** A small change from the recipe's page. One at a time: each starts from what the one before saved. */
+  const change = (id: string, edit: (recipe: Recipe) => Partial<Draft>): Promise<void> => {
+    const before = lastChange.current;
+    const run = async () => {
+      await Promise.allSettled([before]);
+      const recipe = latest.current?.recipes.find(known => known.id === id);
+      if (recipe) await replace(id, await saveRecipe(id, {...recipe, ...edit(recipe)}));
+    };
+    lastChange.current = run();
+
+    return lastChange.current;
+  };
   const mark = async (id: string, day: string, made: boolean) => replace(id, await markMade(id, day, made));
   const remove = async (id: string) => {
     await removeRecipe(id);
@@ -137,7 +150,15 @@ export function App() {
           ) : route.editing ? (
             <RecipeForm key={open.id} recipe={open} ownTags={ownTags} onSave={draft => save(open.id, draft)} />
           ) : (
-            <RecipePage key={open.id} recipe={open} evening={evening} go={go} onMade={mark} onRemove={remove} />
+            <RecipePage
+              key={open.id}
+              recipe={open}
+              evening={evening}
+              go={go}
+              onMade={mark}
+              onRemove={remove}
+              onChange={change}
+            />
           )
         ) : 'recipes' === route.tab ? (
           <Recipes recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />

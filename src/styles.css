@@ -1,4 +1,4 @@
-/* Crumble: a market stall at night. Each dish is a flat block in the color of its main tag (red for meat, blue for
+/* Crumble: a market stall at night. Each dish is a flat block in the color of its main tag (red for beef, blue for
    fish, yellow for pasta), with dark fat round letters; the rest is white on near black. Always dark. The dock's glass
    follows papyrus/design/liquid-glass.md, with its labels in the system's type. */
 
@@ -30,15 +30,11 @@
   --tag: #f584e6;
 }
 
-[data-tag='beef'] {
-  --tag: #f0507c;
-}
-
 [data-tag='chicken'] {
   --tag: #c6e552;
 }
 
-[data-tag='meat'] {
+[data-tag='beef'] {
   --tag: #ff5a47;
 }
 
@@ -246,6 +242,112 @@ button {
   color: var(--ink);
 }
 
+/* The frying pan of "Pick again": a flick, and what is in it jumps over the dishes and falls back in. */
+.pick {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 58px;
+  padding-block: 0;
+}
+
+.pan {
+  flex: none;
+  width: 64px;
+  height: 40px;
+  overflow: visible;
+  stroke: var(--on-color);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.pan .handle {
+  fill: none;
+  stroke: #ff9a3d;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+}
+
+.pan-body {
+  transform-origin: 24px 30px;
+}
+
+.ingredient {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tossed .pan-body {
+  animation: flick 1000ms ease-in-out;
+}
+
+.tossed .ingredient {
+  animation: jump 940ms both;
+}
+
+@keyframes flick {
+  12% {
+    transform: translateY(5px) rotate(7deg);
+  }
+  28% {
+    transform: translateY(-9px) rotate(-16deg);
+  }
+  50% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes jump {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(5px);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.45, 1);
+  }
+  50% {
+    transform: translate(var(--aside), var(--up)) rotate(var(--turn)) scale(2.3);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  84% {
+    transform: translateY(3px) rotate(calc(var(--turn) * 2));
+    animation-timing-function: ease-out;
+  }
+  92% {
+    transform: translateY(-5px) rotate(calc(var(--turn) * 2));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: rotate(calc(var(--turn) * 2));
+  }
+}
+
+/* The dishes picked again land one after the other. */
+.served li {
+  animation: land 380ms cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+}
+
+.served li:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.served li:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.93);
+  }
+}
+
 .problem {
   margin-top: 16px;
   color: var(--wrong);
@@ -401,10 +503,16 @@ a.block:active {
 
 /* ---------- Tags ---------- */
 
-.chips {
+.chips,
+.chip-group {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* What is in the dish, then the tools it needs, only outlined. */
+.chips {
+  gap: 8px 26px;
 }
 
 .chips:empty {
@@ -432,6 +540,11 @@ a.block:active {
   background: var(--tag);
 }
 
+.chip.tool {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--rule);
+}
+
 .chip[aria-pressed='true'] {
   background: var(--tag);
   color: var(--on-color);
@@ -451,6 +564,12 @@ a.block:active {
   scrollbar-width: none;
 }
 
+.tonight .chip-group,
+.finder .chip-group {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -468,6 +587,11 @@ a.block:active {
   font-size: 14px;
   font-weight: 800;
   line-height: 1.4;
+}
+
+.tags .tool {
+  background: none;
+  box-shadow: inset 0 0 0 2px rgba(20, 21, 27, 0.22);
 }
 
 /* ---------- Recipes ---------- */
@@ -554,6 +678,50 @@ a.block:active {
 .ingredients input:focus-visible + span {
   outline: 3px solid var(--on-color);
   outline-offset: 3px;
+}
+
+.ingredients input[type='text'] {
+  width: 178px;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 13px 7px;
+  border: 2px dashed rgba(20, 21, 27, 0.45);
+  border-radius: 20px;
+  background: none;
+  color: var(--on-color);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ingredients input[type='text']::placeholder {
+  color: var(--on-color);
+  opacity: 0.75;
+}
+
+.ingredients input[type='text']:focus-visible {
+  border: 2px solid var(--on-color);
+}
+
+.editable {
+  display: block;
+  border-radius: 10px;
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  cursor: text;
+}
+
+.editable:hover {
+  outline-color: rgba(20, 21, 27, 0.2);
+}
+
+.editable:focus {
+  outline-color: var(--on-color);
+}
+
+.unsaved {
+  margin-top: 12px;
+  color: var(--on-color);
+  font-weight: 900;
 }
 
 .ingredients .heading {
@@ -810,6 +978,10 @@ legend {
   .block {
     transition: none;
   }
+
+  .served li {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -886,7 +1058,10 @@ legend {
   }
 
   .tonight .chips,
-  .finder .chips {
+  .finder .chips,
+  .tonight .chip-group,
+  .finder .chip-group {
+    flex-shrink: 1;
     flex-wrap: wrap;
   }
 
