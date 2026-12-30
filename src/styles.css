@@ -334,6 +334,157 @@ button {
   }
 }
 
+/* Pull the page down (home-screen app): the pan slides in behind it with --pull, 0 to 1. The page goes back up under
+   the ingredients thrown over it. */
+.has-pull {
+  overscroll-behavior-y: none;
+}
+
+.has-pull .tonight {
+  transform: translateY(calc(var(--pull, 0) * 96px));
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1.12);
+}
+
+.pull {
+  position: absolute;
+  z-index: 5;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  overflow-x: clip;
+  opacity: calc(var(--pull, 0) * 2 - 0.5);
+  transform: translateY(calc((var(--pull, 0) - 1) * 70px));
+  transition:
+    opacity 260ms,
+    transform 420ms;
+  pointer-events: none;
+}
+
+.is-pulling .pull,
+.is-pulling .tonight {
+  transition: none;
+}
+
+.pull p {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pull .pan {
+  width: 88px;
+  height: 55px;
+}
+
+/* It leans back and what is in it rises, as it gets hot. */
+.pull .pan-body {
+  transform: rotate(calc(var(--pull, 0) * -9deg));
+}
+
+.pull .ingredient {
+  transform: translateY(calc(var(--pull, 0) * var(--up) * 0.055)) rotate(calc(var(--pull, 0) * var(--turn) * 0.12));
+}
+
+.pull.ready p {
+  color: var(--accent);
+}
+
+.pull.ready .pan {
+  animation: heat 260ms ease-out;
+}
+
+.pull.ready .ingredient {
+  animation: sizzle 190ms ease-in-out infinite alternate;
+}
+
+.pull.ready g:nth-child(even) > .ingredient {
+  animation-duration: 240ms;
+}
+
+/* Thrown: the pan stays where it was let go, flicks and leaves by the top. */
+.pull.toss {
+  opacity: 1;
+  transform: none;
+}
+
+.pull.toss p {
+  opacity: 0;
+}
+
+.pull .tossed .pan-body {
+  animation: flick-away 460ms ease-in-out both;
+}
+
+.pull .tossed .ingredient {
+  animation: scatter 1050ms both;
+}
+
+@keyframes heat {
+  45% {
+    transform: scale(1.16);
+  }
+}
+
+@keyframes sizzle {
+  from {
+    transform: translateY(calc(var(--up) * 0.055)) rotate(calc(var(--turn) * 0.12));
+  }
+  to {
+    transform: translateY(calc(var(--up) * 0.1)) rotate(calc(var(--turn) * 0.2)) scale(1.12);
+  }
+}
+
+@keyframes flick-away {
+  0% {
+    transform: rotate(-9deg);
+  }
+  25% {
+    transform: translateY(6px) rotate(9deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-8px) rotate(-22deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+@keyframes scatter {
+  0% {
+    transform: translateY(calc(var(--up) * 0.055));
+  }
+  11% {
+    transform: translateY(4px);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.45, 1);
+  }
+  40% {
+    transform: translate(calc(var(--aside) * 0.7), calc(var(--up) * 0.2)) rotate(var(--turn)) scale(1.7);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--aside) * 1.5), calc(var(--up) * -2)) rotate(calc(var(--turn) * 2.5)) scale(1.9);
+  }
+}
+
+.hidden-switch {
+  position: fixed;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* The dishes picked again land one after the other. */
 .served li {
   animation: land 380ms cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
@@ -1167,7 +1318,9 @@ legend {
   }
 
   .served li,
-  .block::before {
+  .block::before,
+  .pull.ready .pan,
+  .pull.ready .ingredient {
     animation: none;
   }
 }

@@ -22,6 +22,8 @@ const ENGLISH = {
   nothingToCook: 'Nothing to cook yet!',
   addRecipe: 'Add a recipe',
   pickAgain: 'Pick again',
+  pullToPick: 'Pull to pick again',
+  letGoToPick: 'Let go to pick again',
 
   searchFor: 'A dish or an ingredient',
   search: 'Search the recipes',
@@ -104,6 +106,8 @@ const FRENCH: Text = {
   nothingToCook: 'Rien à cuisiner pour le moment !',
   addRecipe: 'Ajouter une recette',
   pickAgain: "D'autres idées",
+  pullToPick: "Tire pour d'autres idées",
+  letGoToPick: "Lâche pour d'autres idées",
 
   searchFor: 'Un plat ou un ingrédient',
   search: 'Chercher une recette',
