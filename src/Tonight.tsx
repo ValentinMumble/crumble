@@ -6,11 +6,14 @@ import {weekdayText} from './format';
 import {PickAgain} from './PickAgain';
 import {follow, type Go} from './route';
 import {TagPicker} from './TagPicker';
-import {hasTags, sortTags, tagsUsed, toggleTag} from './tags';
+import {hasTags, sortTags, tagsUsed, tagText, toggleTag} from './tags';
+import {useLanguage, useText} from './text';
 
 type Props = {recipes: Recipe[]; evening: string; go: Go; wanted: string[]; onWanted: (tags: string[]) => void};
 
 export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
+  const language = useLanguage();
+  const text = useText();
   const [page, setPage] = useState(0);
   const mains = recipes.filter(({course}) => 'main' === course);
   const dishes = dishesFor(
@@ -22,12 +25,12 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
   return (
     <div className="page tonight">
       <header className="head">
-        <h1>Tonight</h1>
-        <p className="today">{weekdayText(evening)}</p>
+        <h1>{text.tabs.tonight}</h1>
+        <p className="today">{weekdayText(evening, language)}</p>
       </header>
-      {made.length > 0 && <p className="made">You made {made.map(({title}) => title).join(' and ')}.</p>}
+      {made.length > 0 && <p className="made">{text.youMade(made.map(({title}) => title))}</p>}
       <TagPicker
-        label="Only with"
+        label={text.onlyWith}
         tags={sortTags([...tagsUsed(mains), ...wanted])}
         picked={wanted}
         onToggle={tag => {
@@ -43,12 +46,12 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
           ))}
         </ul>
       ) : wanted.length > 0 ? (
-        <p className="empty">Nothing with {wanted.join(' and ')} for tonight.</p>
+        <p className="empty">{text.nothingWith(wanted.map(tag => tagText(tag, language)))}</p>
       ) : (
         <>
-          <p className="empty">{recipes.length ? 'No other main dish in here yet.' : 'Nothing to cook yet!'}</p>
+          <p className="empty">{recipes.length ? text.noOtherMain : text.nothingToCook}</p>
           <a className="button" href="/add" onClick={follow(go, '/add')}>
-            Add a recipe
+            {text.addRecipe}
           </a>
         </>
       )}

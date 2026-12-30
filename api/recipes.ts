@@ -35,8 +35,8 @@ export function PUT(request: Request) {
     const problem = problemWith(draft);
     if (problem) throw new HttpError(400, problem);
     const recipe: Recipe = {
-      // A page opened before tags existed sends none: the recipe keeps its own.
-      ...cleanDraft({tags: known?.tags, ...(draft as Draft)}),
+      // A page opened before tags or the second language existed sends none: the recipe keeps its own.
+      ...cleanDraft({tags: known?.tags, language: known?.language, other: known?.other, ...(draft as Draft)}),
       id: id as string,
       madeOn: known?.madeOn ?? [],
       addedAt: known?.addedAt ?? new Date().toISOString(),

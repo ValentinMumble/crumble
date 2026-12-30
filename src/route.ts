@@ -4,10 +4,10 @@ export type Tab = 'tonight' | 'recipes' | 'add';
 /** `/`, `/recipes`, `/add`, `/recipes/<id>` and `/recipes/<id>/edit`. */
 export type Route = {tab: Tab; id: string | null; editing: boolean};
 
-export const TABS: {tab: Tab; path: string; label: string}[] = [
-  {tab: 'tonight', path: '/', label: 'Tonight'},
-  {tab: 'recipes', path: '/recipes', label: 'Recipes'},
-  {tab: 'add', path: '/add', label: 'Add'},
+export const TABS: {tab: Tab; path: string}[] = [
+  {tab: 'tonight', path: '/'},
+  {tab: 'recipes', path: '/recipes'},
+  {tab: 'add', path: '/add'},
 ];
 
 export const recipePath = (id: string) => `/recipes/${encodeURIComponent(id)}`;

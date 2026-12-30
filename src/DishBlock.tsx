@@ -4,13 +4,15 @@ import {lengthOf, madeText, timeText} from './format';
 import {follow, recipePath, type Go} from './route';
 import {TagChips} from './TagChips';
 import {mainTag} from './tags';
+import {useText} from './text';
 
 type Props = {recipe: Recipe; evening: string; go: Go; isFirst?: boolean};
 
 /** A dish in a list, as a block in its main tag's color. Tonight's first one is the biggest. */
 export function DishBlock({recipe, evening, go, isFirst = false}: Props) {
   const {id, title, minutes, tags = []} = recipe;
-  const facts = [minutes && timeText(minutes), lastMade(recipe) && madeText(recipe, evening)].filter(Boolean);
+  const text = useText();
+  const facts = [minutes && timeText(minutes), lastMade(recipe) && madeText(recipe, evening, text)].filter(Boolean);
 
   return (
     <li>

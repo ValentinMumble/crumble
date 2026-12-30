@@ -1,9 +1,11 @@
-import {isTool} from './tags';
+import {isTool, tagText} from './tags';
+import {useLanguage} from './text';
 
 type Props = {tags: string[]; picked: string[]; onToggle: (tag: string) => void; label: string};
 
 /** Tags to tap on and off: what is in the dish, then the tools it needs. */
 export function TagPicker({tags, picked, onToggle, label}: Props) {
+  const language = useLanguage();
   const groups = [tags.filter(tag => !isTool(tag)), tags.filter(isTool)].filter(group => group.length);
 
   return (
@@ -19,7 +21,7 @@ export function TagPicker({tags, picked, onToggle, label}: Props) {
               aria-pressed={picked.includes(tag)}
               onClick={() => onToggle(tag)}
             >
-              {tag}
+              {tagText(tag, language)}
             </button>
           ))}
         </div>

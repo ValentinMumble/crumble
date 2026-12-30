@@ -1,9 +1,11 @@
 import {useEffect, useState, type ClipboardEvent} from 'react';
 import {COURSES, type Course, type Draft, type Recipe} from '../api/_lib/recipe';
-import {COURSE_NAMES, parseMinutes, parseServings, timeText} from './format';
+import {parseMinutes, parseServings, timeText} from './format';
 import {splitRecipe} from './split';
 import {TagPicker} from './TagPicker';
-import {guessTags, sortTags, TAGS, toggleTag} from './tags';
+import {guessTags, sortTags, tagNamed, TAGS, toggleTag} from './tags';
+import {useLanguage, useText} from './text';
+import {guessLanguage, shownIn, withWords, wordsIn} from './words';
 
 /** The form as typed: a line per ingredient and per step, and numbers as text so "1 h" can be on its way to "1 h 10". */
 type Fields = {
@@ -59,7 +61,13 @@ const keepTyped = (typed: Typed) => {
 type Props = {recipe?: Recipe; ownTags: string[]; onSave: (draft: Draft) => Promise<void>};
 
 export function RecipeForm({recipe, ownTags, onSave}: Props) {
-  const [typed, setTyped] = useState<Typed>(() => (recipe ? {text: '', fields: toFields(recipe)} : readTyped()));
+  const language = useLanguage();
+  const say = useText();
+  /** The language of the text opened to edit: switching the app's does not change it under the fingers. */
+  const [writtenIn] = useState(() => (recipe ? shownIn(recipe, language) : language));
+  const [typed, setTyped] = useState<Typed>(() =>
+    recipe ? {text: '', fields: toFields({...recipe, ...wordsIn(recipe, writtenIn)})} : readTyped(),
+  );
   const [newTag, setNewTag] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,9 +93,9 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
 
     return (
       <div className="page form">
-        <h1>Add a recipe</h1>
+        <h1>{say.addRecipe}</h1>
         <label>
-          Paste the whole recipe, in French or English
+          {say.paste}
           <textarea
             className="paste"
             value={text}
@@ -96,11 +104,11 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
           />
         </label>
         <button className="button" disabled={!text.trim()} onClick={() => split(text)}>
-          Sort it out
+          {say.sortOut}
         </button>
         <p className="actions">
           <button className="link" onClick={() => setTyped({text, fields: toFields(splitRecipe(''))})}>
-            Type it in instead
+            {say.typeIt}
           </button>
         </p>
       </div>
@@ -112,7 +120,7 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
   const servings = parseServings(fields.servings);
   const {tags = []} = fields;
   /** The picked tags with the one being typed, so it is saved even when "Add" was not tapped. */
-  const withNewTag = () => sortTags([...tags, newTag.trim().toLowerCase()].filter(Boolean));
+  const withNewTag = () => sortTags([...tags, tagNamed(newTag.trim().toLowerCase())].filter(Boolean));
   const addTag = () => {
     change({tags: withNewTag()});
     setNewTag('');
@@ -122,17 +130,19 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
     if (!fields.title.trim()) return setProblem('Give the recipe a name');
     if (undefined === minutes) return setProblem('Write the time as 35 or 1 h 10');
     if (undefined === servings) return setProblem('Write the number of people as a number');
+    const words = {ingredients: toLines(fields.ingredients), steps: toLines(fields.steps), notes: fields.notes.trim()};
     setBusy(true);
     setProblem('');
     try {
       await onSave({
+        // Told in both languages, only the text that was open changes; in one, the text itself says which it is.
+        ...(recipe?.other
+          ? {...recipe, ...withWords(recipe, writtenIn, words)}
+          : {...words, language: guessLanguage(words, writtenIn)}),
         title: fields.title,
         course: fields.course,
         minutes,
         servings,
-        ingredients: toLines(fields.ingredients),
-        steps: toLines(fields.steps),
-        notes: fields.notes,
         tags: withNewTag(),
       });
       if (!recipe) keepTyped(EMPTY);
@@ -153,24 +163,25 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
         save();
       }}
     >
-      <h1>{recipe ? 'Edit the recipe' : 'Looks right?'}</h1>
+      <h1>{recipe ? say.editRecipe : say.looksRight}</h1>
+      {recipe?.other && <p className="quiet">{say.editing[writtenIn]}</p>}
       <label>
-        Name
+        {say.name}
         <input value={fields.title} onChange={event => change({title: event.target.value})} />
       </label>
       <div className="row">
         <label>
-          Course
+          {say.course}
           <select value={fields.course} onChange={event => change({course: event.target.value as Course})}>
             {COURSES.map(course => (
               <option key={course} value={course}>
-                {COURSE_NAMES[course].one}
+                {say.courses[course].one}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Time
+          {say.time}
           <input
             value={fields.minutes}
             placeholder="1 h 10"
@@ -179,7 +190,7 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
           />
         </label>
         <label>
-          People
+          {say.people}
           <input
             inputMode="numeric"
             value={fields.servings}
@@ -190,9 +201,9 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
         </label>
       </div>
       <fieldset>
-        <legend>Tags</legend>
+        <legend>{say.tags}</legend>
         <TagPicker
-          label="Tags"
+          label={say.tags}
           tags={sortTags([...TAGS, ...ownTags, ...tags])}
           picked={tags}
           onToggle={tag => change({tags: sortTags(toggleTag(tags, tag))})}
@@ -201,8 +212,8 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
           <input
             value={newTag}
             maxLength={30}
-            placeholder="Your own tag"
-            aria-label="Your own tag"
+            placeholder={say.ownTag}
+            aria-label={say.ownTag}
             onChange={event => setNewTag(event.target.value)}
             onKeyDown={event => {
               if ('Enter' !== event.key) return;
@@ -211,12 +222,12 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
             }}
           />
           <button className="link" type="button" disabled={!newTag.trim()} onClick={addTag}>
-            Add
+            {say.add}
           </button>
         </div>
       </fieldset>
       <label>
-        Ingredients, one a line
+        {say.ingredientLines}
         <textarea
           rows={rows(fields.ingredients, 5)}
           value={fields.ingredients}
@@ -224,7 +235,7 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
         />
       </label>
       <label>
-        Steps, one a line
+        {say.stepLines}
         <textarea
           rows={rows(fields.steps, 5)}
           value={fields.steps}
@@ -232,7 +243,7 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
         />
       </label>
       <label>
-        Notes
+        {say.notes}
         <textarea
           rows={rows(fields.notes, 2)}
           value={fields.notes}
@@ -241,16 +252,16 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
       </label>
       {problem && (
         <p className="problem" role="alert">
-          {problem}
+          {say.problems[problem] ?? problem}
         </p>
       )}
       <button className="button" type="submit" disabled={busy}>
-        {busy ? 'Saving…' : 'Save'}
+        {busy ? say.saving : say.save}
       </button>
       {!recipe && (
         <p className="actions">
           <button className="link" type="button" onClick={() => setTyped({text, fields: null})}>
-            Back to the pasted text
+            {say.backToText}
           </button>
         </p>
       )}

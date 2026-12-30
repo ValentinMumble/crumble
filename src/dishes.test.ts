@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import type {Course, Recipe} from '../api/_lib/recipe';
 import {dayText, madeText, parseMinutes, parseServings, plain, timeText, weekdayText} from './format';
 import {dishesFor, eveningBefore, eveningOf, menuAt} from './dishes';
+import {TEXTS} from './text';
 
 const recipe = (id: string, madeOn: string[] = [], course: Course = 'main'): Recipe => ({
   id,
@@ -75,12 +76,14 @@ it('reads and writes times and servings', () => {
 
 it('writes days as dd/mm/yyyy', () => {
   expect(dayText('2026-12-29')).toBe('29/12/2026');
-  expect(weekdayText('2026-12-29')).toBe('Tue 29/12/2026');
+  expect(weekdayText('2026-12-29', 'en')).toBe('Tue 29/12/2026');
+  expect(weekdayText('2026-12-29', 'fr')).toBe('mar. 29/12/2026');
 });
 
 it('says when a dish was last made', () => {
-  expect(madeText(recipe('a'), EVENING)).toBe('never made');
-  expect(madeText(recipe('a', [EVENING]), EVENING)).toBe('made tonight');
-  expect(madeText(recipe('a', ['2025-10-04']), EVENING)).toBe('last made 04/10/2025');
+  expect(madeText(recipe('a'), EVENING, TEXTS.en)).toBe('never made');
+  expect(madeText(recipe('a', [EVENING]), EVENING, TEXTS.en)).toBe('made tonight');
+  expect(madeText(recipe('a', ['2025-10-04']), EVENING, TEXTS.en)).toBe('last made 04/10/2025');
+  expect(madeText(recipe('a', ['2025-10-04']), EVENING, TEXTS.fr)).toBe('fait le 04/10/2025');
   expect(plain('Bœuf à la crème')).toBe('boeuf a la creme');
 });

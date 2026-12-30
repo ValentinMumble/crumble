@@ -1,9 +1,11 @@
 import {useState, type KeyboardEvent} from 'react';
+import {useText} from './text';
 
 type TitleProps = {title: string; onRename: (title: string) => void};
 
 /** A dish's name, changed where it stands: Enter or a tap elsewhere saves it, Escape puts it back. */
 export function EditableTitle({title, onRename}: TitleProps) {
+  const {name} = useText();
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if ('Escape' === event.key) event.currentTarget.textContent = title;
     if ('Escape' !== event.key && 'Enter' !== event.key) return;
@@ -20,7 +22,7 @@ export function EditableTitle({title, onRename}: TitleProps) {
     <span
       className="editable"
       role="textbox"
-      aria-label="Name"
+      aria-label={name}
       contentEditable="plaintext-only"
       suppressContentEditableWarning
       spellCheck={false}
@@ -35,6 +37,7 @@ export function EditableTitle({title, onRename}: TitleProps) {
 
 /** One more ingredient: Enter saves it and waits for the next. A line that could not be saved comes back. */
 export function NewIngredient({onAdd}: {onAdd: (line: string) => Promise<boolean>}) {
+  const {newIngredient, addIngredient} = useText();
   const [text, setText] = useState('');
 
   const add = async () => {
@@ -54,8 +57,8 @@ export function NewIngredient({onAdd}: {onAdd: (line: string) => Promise<boolean
       <input
         type="text"
         value={text}
-        placeholder="+ Add ingredient"
-        aria-label="Add an ingredient"
+        placeholder={newIngredient}
+        aria-label={addIngredient}
         enterKeyHint="done"
         autoComplete="off"
         onChange={event => setText(event.target.value)}

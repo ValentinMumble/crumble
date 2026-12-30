@@ -1,4 +1,4 @@
-import type {Recipe} from '../api/_lib/recipe';
+import type {Language, Recipe} from '../api/_lib/recipe';
 import {plain} from './format';
 
 /** What a dish needs, apart from what is in it. */
@@ -7,6 +7,25 @@ export const isTool = (tag: string) => TOOLS.includes(tag);
 
 /** The tags offered from the start: what is in the dish, then what it needs. Any other can be typed. */
 export const TAGS = ['pork', 'beef', 'chicken', 'fish', 'veggie', 'pasta', 'rice', 'potatoes', ...TOOLS];
+
+const FRENCH: Record<string, string> = {
+  pork: 'porc',
+  beef: 'bœuf',
+  chicken: 'poulet',
+  fish: 'poisson',
+  veggie: 'végé',
+  pasta: 'pâtes',
+  rice: 'riz',
+  potatoes: 'patates',
+  oven: 'four',
+};
+
+/** A tag as shown. Saved ones are in English, own ones as typed. */
+export const tagText = (tag: string, language: Language) => ('fr' === language && FRENCH[tag]) || tag;
+
+/** The tag typed words name: "porc" is the offered "pork", anything else is a tag of its own. */
+export const tagNamed = (typed: string): string =>
+  TAGS.find(tag => FRENCH[tag] && plain(FRENCH[tag]) === plain(typed)) ?? typed;
 
 /** The offered tags first, in their order, then the others by name. */
 export function sortTags(tags: string[]): string[] {

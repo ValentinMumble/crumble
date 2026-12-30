@@ -1,4 +1,5 @@
 import {useState, type CSSProperties, type ReactNode} from 'react';
+import {useText} from './text';
 
 /** The new dishes land while the ingredients are in the air. */
 const SERVE_AFTER_MS = 430;
@@ -72,6 +73,7 @@ const INGREDIENTS: Ingredient[] = [
 
 /** "Pick again", with a frying pan that tosses its ingredients over the dishes while the next ones land. */
 export function PickAgain({onPick}: {onPick: () => void}) {
+  const text = useText();
   const [tosses, setTosses] = useState(0);
 
   const toss = () => {
@@ -107,7 +109,7 @@ export function PickAgain({onPick}: {onPick: () => void}) {
           <rect fill="#dfe3ee" x="1" y="20.5" width="45" height="5" rx="2.5" />
         </g>
       </svg>
-      Pick again
+      {text.pickAgain}
     </button>
   );
 }

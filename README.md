@@ -20,6 +20,7 @@ The screenshots show made-up recipes.
 - **A recipe**: tap its name to change it, add ingredients one after the other, tick them off, follow the steps (the screen stays on), then "I made it tonight". It keeps every evening it was made; one you forgot can be added later ("Yesterday" in one tap).
 - **Add** (`/add`): paste a recipe's text, in French or English. `src/split.ts` sorts it into ingredients, steps, time and people, to check before saving, and picks its first tags.
 - **Tags**: what is in it or what it needs (chicken, rice, oven, grill), or your own.
+- **French and English**: the FR/EN button switches the app, and the recipes told in both. A dish's name stays as written.
 
 Private: the server answers only to the owner key (`OWNER_KEY`). Open the site once as `/#owner=<key>`, or paste the key
 on the first screen; it stays in that browser. The recipes last read open offline.

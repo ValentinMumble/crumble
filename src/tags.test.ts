@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {Recipe} from '../api/_lib/recipe';
-import {guessTags, hasTags, sortTags, tagsUsed} from './tags';
+import {guessTags, hasTags, sortTags, tagNamed, tagsUsed, tagText} from './tags';
 
 const tagged = (tags?: string[]) => ({tags}) as Recipe;
 
@@ -39,4 +39,10 @@ it('lists the tags in use once each, own ones last', () => {
     'soup',
   ]);
   expect(sortTags(['grill', 'pork', 'grill'])).toEqual(['pork', 'grill']);
+});
+
+it('shows the tags in French, and knows them when typed in French', () => {
+  expect(['beef', 'grill', 'apéro'].map(tag => tagText(tag, 'fr'))).toEqual(['bœuf', 'grill', 'apéro']);
+  expect(tagText('beef', 'en')).toBe('beef');
+  expect(['boeuf', 'pâtes', 'four', 'apéro'].map(tagNamed)).toEqual(['beef', 'pasta', 'oven', 'apéro']);
 });

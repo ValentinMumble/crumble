@@ -60,6 +60,18 @@ describe('/api/recipes', () => {
     expect((await PUT(send('PUT', {id: 'dahl', ...draft, tags: 'rice'}))).status).toBe(400);
   });
 
+  it('keeps the words in the second language, through an older page too, and refuses broken ones', async () => {
+    const other = {ingredients: [' 250 g de lentilles '], steps: ['Cuire.'], notes: '', stray: 1};
+    await PUT(send('PUT', {id: 'dahl', ...draft, language: 'en', other}));
+    const french = {ingredients: ['250 g de lentilles'], steps: ['Cuire.'], notes: ''};
+    expect((await list()).recipes[0]).toMatchObject({language: 'en', ingredients: ['250 g lentils']});
+    expect((await list()).recipes[0].other).toEqual(french);
+    await PUT(send('PUT', {id: 'dahl', ...draft, title: 'Dal'}));
+    expect((await list()).recipes[0]).toMatchObject({title: 'Dal', language: 'en', other: french});
+    expect((await PUT(send('PUT', {id: 'dahl', ...draft, language: 'de'}))).status).toBe(400);
+    expect((await PUT(send('PUT', {id: 'dahl', ...draft, other: {ingredients: 'riz'}}))).status).toBe(400);
+  });
+
   it('removes a recipe', async () => {
     await PUT(send('PUT', {id: 'dahl', ...draft}));
     await DELETE(new Request(`${ADDRESS}?id=dahl`, {method: 'DELETE'}));

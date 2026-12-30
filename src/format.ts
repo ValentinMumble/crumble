@@ -1,12 +1,13 @@
-import type {Course, Recipe} from '../api/_lib/recipe';
+import type {Language, Recipe} from '../api/_lib/recipe';
 import {lastMade} from './dishes';
+import type {Text} from './text';
 
 /** `2026-12-29` as "29/12/2026". */
 export const dayText = (day: string) => day.split('-').reverse().join('/');
 
-/** `2026-12-29` as "Tue 29/12/2026". */
-export const weekdayText = (day: string) =>
-  `${new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', {weekday: 'short'})} ${dayText(day)}`;
+/** `2026-12-29` as "Tue 29/12/2026", or "mar. 29/12/2026" in French. */
+export const weekdayText = (day: string, language: Language) =>
+  `${new Date(`${day}T12:00:00`).toLocaleDateString('fr' === language ? 'fr-FR' : 'en-GB', {weekday: 'short'})} ${dayText(day)}`;
 
 /** How long a dish's name is: the shorter, the bigger it is written. */
 export const lengthOf = (title: string) => (title.length <= 12 ? 'short' : title.length <= 20 ? 'medium' : 'long');
@@ -18,19 +19,12 @@ export function timeText(minutes: number): string {
   return `${Math.floor(minutes / 60)} h${rest ? ` ${String(rest).padStart(2, '0')}` : ''}`;
 }
 
-export function madeText(recipe: Recipe, evening: string): string {
+export function madeText(recipe: Recipe, evening: string, text: Text): string {
   const last = lastMade(recipe);
-  if (!last) return 'never made';
+  if (!last) return text.neverMade;
 
-  return last === evening ? 'made tonight' : `last made ${dayText(last)}`;
+  return last === evening ? text.madeTonight : text.lastMade(dayText(last));
 }
-
-export const COURSE_NAMES: Record<Course, {one: string; many: string}> = {
-  main: {one: 'Main', many: 'Mains'},
-  starter: {one: 'Starter', many: 'Starters'},
-  dessert: {one: 'Dessert', many: 'Desserts'},
-  other: {one: 'Other', many: 'Everything else'},
-};
 
 /** For searching: no accents, no capitals. */
 export const plain = (text: string) =>

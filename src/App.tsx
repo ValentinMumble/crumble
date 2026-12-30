@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import type {Draft, Recipe, RecipeList} from '../api/_lib/recipe';
+import type {Draft, Language, Recipe, RecipeList} from '../api/_lib/recipe';
 import {fetchRecipes, LOCKED, markMade, OFFLINE, removeRecipe, saveRecipe} from './api';
 import {cached, forgetAll, keep} from './cache';
 import {captureOwnerKey, ownerKey, setOwnerKey} from './owner';
@@ -10,6 +10,7 @@ import {follow, recipePath, TABS, useRoute, type Tab} from './route';
 import {Tonight} from './Tonight';
 import {eveningOf} from './dishes';
 import {tagsUsed} from './tags';
+import {keepLanguage, LanguageContext, readLanguage, TEXTS, useText} from './text';
 
 const CACHE_KEY = 'recipes';
 /** Coming back to the app asks for changes, at most this often. */
@@ -23,10 +24,13 @@ export function App() {
   const [evening, setEvening] = useState(() => eveningOf(new Date()));
   /** The tags to filter by, kept here so they are still on when coming back from a recipe. */
   const [wanted, setWanted] = useState<string[]>([]);
+  const [language, setLanguage] = useState<Language>(readLanguage);
   const [route, go] = useRoute();
   const latest = useRef<RecipeList | null>(null);
   const refreshedAt = useRef(0);
   const lastChange = useRef(Promise.resolve());
+
+  useEffect(() => keepLanguage(language), [language]);
 
   const show = useCallback((next: RecipeList) => {
     latest.current = next;
@@ -103,7 +107,26 @@ export function App() {
     go('/recipes', {replace: true});
   };
 
-  if ('locked' === status) return <Locked onKey={refresh} />;
+  if ('locked' === status) {
+    return (
+      <LanguageContext value={language}>
+        <Locked onKey={refresh} />
+      </LanguageContext>
+    );
+  }
+
+  const text = TEXTS[language];
+  const next = 'en' === language ? 'fr' : 'en';
+  const languageButton = (
+    <button
+      className="language"
+      lang={next}
+      aria-label={'fr' === next ? 'Passer en français' : 'Switch to English'}
+      onClick={() => setLanguage(next)}
+    >
+      {next.toUpperCase()}
+    </button>
+  );
 
   const open = route.id ? list?.recipes.find(recipe => recipe.id === route.id) : undefined;
   const ownTags = tagsUsed(list?.recipes ?? []);
@@ -114,72 +137,79 @@ export function App() {
   });
 
   return (
-    <div className="shell">
-      <header className="topbar">
-        <a className="wordmark" href="/" onClick={follow(go, '/')}>
-          Crumble
-        </a>
-        <nav className="tabs" aria-label="Pages">
-          {TABS.map(({tab, path, label}) => (
-            <a key={tab} className={'add' === tab ? 'add' : undefined} {...tabLink(tab, path)}>
-              {'add' === tab && ICONS.add}
-              {label}
-            </a>
-          ))}
-        </nav>
-      </header>
-
-      {'object' === typeof status && (
-        <p className="notice" role="status">
-          {status.problem}
-          {OFFLINE === status.problem && list ? ', showing the recipes kept on this device. ' : '. '}
-          <button className="link" onClick={refresh}>
-            Try again
-          </button>
-        </p>
-      )}
-
-      <main>
-        {'add' === route.tab ? (
-          <RecipeForm key="add" ownTags={ownTags} onSave={draft => save(crypto.randomUUID(), draft)} />
-        ) : !list ? (
-          'loading' === status && <p className="page quiet">Setting up the stall…</p>
-        ) : route.id ? (
-          !open ? (
-            <p className="page quiet">This recipe is not here any more.</p>
-          ) : route.editing ? (
-            <RecipeForm key={open.id} recipe={open} ownTags={ownTags} onSave={draft => save(open.id, draft)} />
-          ) : (
-            <RecipePage
-              key={open.id}
-              recipe={open}
-              evening={evening}
-              go={go}
-              onMade={mark}
-              onRemove={remove}
-              onChange={change}
-            />
-          )
-        ) : 'recipes' === route.tab ? (
-          <Recipes recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
-        ) : (
-          <Tonight recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
-        )}
-      </main>
-
-      <nav className="dock" aria-label="Pages" style={{'--count': TABS.length} as CSSProperties}>
-        <span
-          className="dock-lens"
-          style={{'--index': TABS.findIndex(({tab}) => tab === route.tab)} as CSSProperties}
-        />
-        {TABS.map(({tab, path, label}) => (
-          <a key={tab} className="dock-tab" {...tabLink(tab, path)}>
-            {ICONS[tab]}
-            <span>{label}</span>
+    <LanguageContext value={language}>
+      <div className="shell">
+        <header className="topbar">
+          <a className="wordmark" href="/" onClick={follow(go, '/')}>
+            Crumble
           </a>
-        ))}
-      </nav>
-    </div>
+          <nav className="tabs" aria-label={text.pages}>
+            {TABS.map(({tab, path}) => (
+              <a key={tab} className={'add' === tab ? 'add' : undefined} {...tabLink(tab, path)}>
+                {'add' === tab && ICONS.add}
+                {text.tabs[tab]}
+              </a>
+            ))}
+          </nav>
+          {languageButton}
+        </header>
+
+        {'object' === typeof status && (
+          <p className="notice" role="status">
+            {text.problems[status.problem] ?? status.problem}
+            {OFFLINE === status.problem && list && text.keptHere}
+            {'. '}
+            <button className="link" onClick={refresh}>
+              {text.retry}
+            </button>
+          </p>
+        )}
+
+        <main>
+          {'add' === route.tab ? (
+            <RecipeForm key="add" ownTags={ownTags} onSave={draft => save(crypto.randomUUID(), draft)} />
+          ) : !list ? (
+            'loading' === status && <p className="page quiet">{text.loading}</p>
+          ) : route.id ? (
+            !open ? (
+              <p className="page quiet">{text.gone}</p>
+            ) : route.editing ? (
+              <RecipeForm key={open.id} recipe={open} ownTags={ownTags} onSave={draft => save(open.id, draft)} />
+            ) : (
+              <RecipePage
+                key={open.id}
+                recipe={open}
+                evening={evening}
+                go={go}
+                onMade={mark}
+                onRemove={remove}
+                onChange={change}
+              />
+            )
+          ) : 'recipes' === route.tab ? (
+            <Recipes recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
+          ) : (
+            <Tonight recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
+          )}
+        </main>
+
+        <div className="dock-row">
+          <nav className="dock" aria-label={text.pages} style={{'--count': TABS.length} as CSSProperties}>
+            <span
+              className="dock-lens"
+              style={{'--index': TABS.findIndex(({tab}) => tab === route.tab)} as CSSProperties}
+            />
+            {TABS.map(({tab, path}) => (
+              <a key={tab} className="dock-tab" {...tabLink(tab, path)}>
+                {ICONS[tab]}
+                <span>{text.tabs[tab]}</span>
+              </a>
+            ))}
+          </nav>
+          {languageButton}
+        </div>
+      </div>
+    </LanguageContext>
   );
 }
 
@@ -211,12 +241,13 @@ const ICONS: Record<Tab, ReactNode> = {
 
 /** The first screen without the key: Crumble answers only to its owner. */
 function Locked({onKey}: {onKey: () => void}) {
+  const say = useText();
   const [text, setText] = useState(ownerKey() ?? '');
 
   return (
     <main className="page locked">
       <h1>Crumble</h1>
-      <p className="quiet">These recipes are private. Paste the key to open them.</p>
+      <p className="quiet">{say.locked}</p>
       <form
         onSubmit={event => {
           event.preventDefault();
@@ -225,11 +256,11 @@ function Locked({onKey}: {onKey: () => void}) {
         }}
       >
         <label>
-          Key
+          {say.key}
           <input type="password" value={text} onChange={event => setText(event.target.value)} autoComplete="off" />
         </label>
         <button className="button" type="submit">
-          Open
+          {say.open}
         </button>
       </form>
     </main>
