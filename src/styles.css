@@ -1,5 +1,5 @@
-/* Crumble: a market stall at night. Each dish is a flat block in the color of its main tag (red for beef, blue for
-   fish, yellow for pasta), with dark fat round letters; the rest is white on near black. Always dark. The dock's glass
+/* Crumble: a market stall at night. Each dish is a block in the color of its main tag (red for beef, blue for fish,
+   yellow for pasta), slowly turning to the color beside it, with dark fat round letters; the rest is white on near black. Always dark. The dock's glass
    follows papyrus/design/liquid-glass.md, with its labels in the system's type. */
 
 :root {
@@ -14,8 +14,9 @@
   --wrong: #ff8a7a;
   /* On any of the colors below. */
   --on-color: #14151b;
-  /* A dish with no tag, or a tag of my own. */
+  /* A dish with no tag, or a tag of my own. Its block slides between --tag and --close, a color beside it. */
   --tag: #dfe3ee;
+  --close: #b7c6ff;
   --fat: 'Bagel Fat One', 'Nunito Variable', sans-serif;
   --text: 'Nunito Variable', system-ui, sans-serif;
   --system: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -24,46 +25,57 @@
 
 [data-tag] {
   --tag: #dfe3ee;
+  --close: #b7c6ff;
 }
 
 [data-tag='pork'] {
   --tag: #f584e6;
+  --close: #c493ff;
 }
 
 [data-tag='chicken'] {
   --tag: #c6e552;
+  --close: #ffe54d;
 }
 
 [data-tag='beef'] {
   --tag: #ff5a47;
+  --close: #ff9a3d;
 }
 
 [data-tag='fish'] {
   --tag: #62b6ff;
+  --close: #5fe3e0;
 }
 
 [data-tag='veggie'] {
   --tag: #5fd68b;
+  --close: #b4ea5c;
 }
 
 [data-tag='pasta'] {
   --tag: #ffd23f;
+  --close: #ffa53f;
 }
 
 [data-tag='rice'] {
   --tag: #fff0d2;
+  --close: #ffcf9c;
 }
 
 [data-tag='potatoes'] {
   --tag: #ff9fc6;
+  --close: #ffc08a;
 }
 
 [data-tag='oven'] {
   --tag: #ff9a3d;
+  --close: #ffd23f;
 }
 
 [data-tag='grill'] {
   --tag: #b9a5ff;
+  --close: #f2a3f5;
 }
 
 * {
@@ -394,8 +406,41 @@ button {
   background: var(--tag);
   color: var(--on-color);
   font-weight: 700;
+  overflow: hidden;
+  isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition: transform 120ms ease;
+}
+
+/* Twice as wide as the block and sliding under it: only a transform moves, so nothing is drawn again. */
+.block::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -100% 0 0;
+  /* Half way to the other color at most: a block must still read as its tag's. */
+  background: linear-gradient(
+    115deg,
+    var(--tag) 12%,
+    color-mix(in oklab, var(--close) 50%, var(--tag)) 50%,
+    var(--tag) 88%
+  );
+  animation: slide 16s ease-in-out infinite alternate;
+}
+
+/* Side by side, two blocks are not at the same color. */
+li:nth-child(3n + 2) .block::before {
+  animation-delay: -6s;
+}
+
+li:nth-child(3n) .block::before {
+  animation-delay: -11s;
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 a.block:active {
@@ -1121,7 +1166,8 @@ legend {
     transition: none;
   }
 
-  .served li {
+  .served li,
+  .block::before {
     animation: none;
   }
 }

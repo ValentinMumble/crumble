@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import type {Course, Recipe} from '../api/_lib/recipe';
 import {dayText, madeText, parseMinutes, parseServings, plain, timeText, weekdayText} from './format';
-import {dishesFor, eveningBefore, eveningOf, menuAt} from './dishes';
+import {dishesFor, eveningBefore, eveningOf, menuFor, pickAgain, type Menu} from './dishes';
 import {TEXTS} from './text';
 
 const recipe = (id: string, madeOn: string[] = [], course: Course = 'main'): Recipe => ({
@@ -43,10 +43,35 @@ describe('dishesFor', () => {
   });
 });
 
-it('menuAt shows every dish before starting over', () => {
-  const dishes = Array.from({length: 7}, (_, index) => recipe(`dish-${index}`));
-  expect([0, 1, 2].flatMap(page => ids(menuAt(dishes, page)))).toEqual(ids(dishes));
-  expect(menuAt(dishes, 3)).toEqual(menuAt(dishes, 0));
+describe('menuFor', () => {
+  const recipes = Array.from({length: 7}, (_, index) => recipe(`dish-${index}`));
+  const first = ids(menuFor(recipes, EVENING));
+  const menu: Menu = {ids: first, seen: []};
+
+  it('stays the same when a dish is added or made', () => {
+    const more = Array.from({length: 20}, (_, index) => recipe(`more-${index}`));
+    const changed = recipes.map(known => (known.id === first[1] ? {...known, madeOn: [EVENING]} : known));
+    expect(ids(menuFor([...more, ...changed], EVENING, menu))).toEqual(first);
+  });
+
+  it('gives the place of a deleted dish to the next one', () => {
+    const left = recipes.filter(({id}) => id !== first[0]);
+    const now = ids(menuFor(left, EVENING, menu));
+    expect(now.slice(0, 2)).toEqual(first.slice(1));
+    expect(now).toHaveLength(3);
+  });
+
+  it('shows every dish before one comes back, then the ones seen longest ago', () => {
+    const second = ids(menuFor(recipes, EVENING, pickAgain(menu)));
+    const third = ids(menuFor(recipes, EVENING, pickAgain({ids: second, seen: pickAgain(menu).seen})));
+    expect(new Set([...first, ...second, ...third]).size).toBe(7);
+    expect(third.slice(1)).toEqual(first.slice(0, 2));
+  });
+
+  it('does not suggest again the dish made tonight', () => {
+    const changed = recipes.map(known => (known.id === first[0] ? {...known, madeOn: [EVENING]} : known));
+    expect(ids(menuFor(changed, EVENING, pickAgain(menu)))).not.toContain(first[0]);
+  });
 });
 
 it('eveningBefore crosses months and years', () => {

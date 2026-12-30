@@ -187,7 +187,14 @@ export function App() {
           ) : 'recipes' === route.tab ? (
             <Recipes recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
           ) : (
-            <Tonight recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
+            <Tonight
+              key={evening}
+              recipes={list.recipes}
+              evening={evening}
+              go={go}
+              wanted={wanted}
+              onWanted={setWanted}
+            />
           )}
         </main>
 

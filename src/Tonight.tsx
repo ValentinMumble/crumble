@@ -1,8 +1,9 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import type {Recipe} from '../api/_lib/recipe';
 import {DishBlock} from './DishBlock';
-import {dishesFor, lastMade, menuAt, MENU_SIZE} from './dishes';
+import {dishesFor, lastMade, menuFor, pickAgain} from './dishes';
 import {weekdayText} from './format';
+import {keepMenus, readMenus} from './menus';
 import {PickAgain} from './PickAgain';
 import {follow, type Go} from './route';
 import {TagPicker} from './TagPicker';
@@ -14,13 +15,26 @@ type Props = {recipes: Recipe[]; evening: string; go: Go; wanted: string[]; onWa
 export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
   const language = useLanguage();
   const text = useText();
-  const [page, setPage] = useState(0);
+  const [menus, setMenus] = useState(() => readMenus(evening));
+  /** How many times "Pick again" was tapped here: each time, the dishes land anew. */
+  const [turn, setTurn] = useState(0);
   const mains = recipes.filter(({course}) => 'main' === course);
-  const dishes = dishesFor(
-    recipes.filter(recipe => hasTags(recipe, wanted)),
-    evening,
-  );
+  const matching = recipes.filter(recipe => hasTags(recipe, wanted));
+  const choice = sortTags(wanted).join();
+  const kept = menus[choice];
+  const menu = menuFor(matching, evening, kept);
+  const ids = menu.map(({id}) => id);
+  const hasOthers = dishesFor(matching, evening).some(({id}) => !ids.includes(id));
   const made = recipes.filter(recipe => lastMade(recipe) === evening);
+
+  // What is on the menu now stays on it, whatever is added or made later tonight.
+  const shown = ids.join();
+  useEffect(() => {
+    if (!shown || shown === kept?.ids.join()) return;
+    const next = {...menus, [choice]: {ids: shown.split(','), seen: kept?.seen ?? []}};
+    setMenus(next);
+    keepMenus(evening, next);
+  }, [shown, kept, menus, choice, evening]);
 
   return (
     <div className="page tonight">
@@ -35,14 +49,14 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
         picked={wanted}
         onToggle={tag => {
           onWanted(toggleTag(wanted, tag));
-          setPage(0);
+          setTurn(0);
         }}
       />
 
-      {dishes.length > 0 ? (
-        <ul className={`menu${page ? ' served' : ''}`} aria-live="polite">
-          {menuAt(dishes, page).map((recipe, index) => (
-            <DishBlock key={recipe.id} recipe={recipe} evening={evening} go={go} isFirst={!index} />
+      {menu.length > 0 ? (
+        <ul className={`menu${turn ? ' served' : ''}`} aria-live="polite">
+          {menu.map((recipe, index) => (
+            <DishBlock key={`${turn}-${recipe.id}`} recipe={recipe} evening={evening} go={go} isFirst={!index} />
           ))}
         </ul>
       ) : wanted.length > 0 ? (
@@ -56,7 +70,14 @@ export function Tonight({recipes, evening, go, wanted, onWanted}: Props) {
         </>
       )}
 
-      {dishes.length > MENU_SIZE && <PickAgain onPick={() => setPage(current => current + 1)} />}
+      {hasOthers && (
+        <PickAgain
+          onPick={() => {
+            setMenus(current => ({...current, [choice]: pickAgain({ids, seen: current[choice]?.seen ?? []})}));
+            setTurn(current => current + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

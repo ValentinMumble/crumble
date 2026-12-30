@@ -52,10 +52,26 @@ export function dishesFor(recipes: Recipe[], evening: string): Recipe[] {
   return rested.length ? rested : made.filter(recipe => lastMade(recipe) !== evening);
 }
 
-/** The menu on a page of the dishes; after the last page it starts over. */
-export function menuAt(dishes: Recipe[], page: number): Recipe[] {
-  const pages = Math.max(1, Math.ceil(dishes.length / MENU_SIZE));
-  const start = (page % pages) * MENU_SIZE;
+/** The dishes on the menu, and the ones that were on it before tonight's "Pick again". */
+export type Menu = {ids: string[]; seen: string[]};
 
-  return dishes.slice(start, start + MENU_SIZE);
+/**
+ * The menu stays the same all evening, also once one of its dishes is made: only a deleted one leaves it. Free places
+ * go to the dishes not seen yet, then to the ones seen longest ago.
+ */
+export function menuFor(recipes: Recipe[], evening: string, {ids, seen}: Menu = {ids: [], seen: []}): Recipe[] {
+  const kept = recipes
+    .filter(({id, course}) => 'main' === course && ids.includes(id))
+    .sort((one, other) => ids.indexOf(one.id) - ids.indexOf(other.id));
+  const next = dishesFor(recipes, evening)
+    .filter(recipe => !kept.includes(recipe))
+    .sort((one, other) => seen.lastIndexOf(one.id) - seen.lastIndexOf(other.id));
+
+  return [...kept, ...next].slice(0, MENU_SIZE);
 }
+
+/** Clears the menu for the next dishes. */
+export const pickAgain = ({ids, seen}: Menu): Menu => ({
+  ids: [],
+  seen: [...seen.filter(id => !ids.includes(id)), ...ids],
+});
