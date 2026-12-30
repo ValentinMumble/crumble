@@ -26,6 +26,13 @@ export function madeText(recipe: Recipe, evening: string, text: Text): string {
   return last === evening ? text.madeTonight : text.lastMade(dayText(last));
 }
 
+/** Typed or pasted text as its lines, without the empty ones. */
+export const toLines = (text: string) =>
+  text
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean);
+
 /** For searching: no accents, no capitals. */
 export const plain = (text: string) =>
   text

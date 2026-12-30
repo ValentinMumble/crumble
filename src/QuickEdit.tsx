@@ -1,4 +1,5 @@
 import {useState, type KeyboardEvent} from 'react';
+import {toLines} from './format';
 import {useText} from './text';
 
 type TitleProps = {title: string; onRename: (title: string) => void};
@@ -35,36 +36,40 @@ export function EditableTitle({title, onRename}: TitleProps) {
   );
 }
 
-/** One more ingredient: Enter saves it and waits for the next. A line that could not be saved comes back. */
-export function NewIngredient({onAdd}: {onAdd: (line: string) => Promise<boolean>}) {
-  const {newIngredient, addIngredient} = useText();
+type LineProps = {label: string; hint: string; onAdd: (lines: string[]) => Promise<boolean>};
+
+/**
+ * One more ingredient or step: Enter saves it and waits for the next, and a pasted list gives one a line. What could
+ * not be saved comes back.
+ */
+export function NewLine({label, hint, onAdd}: LineProps) {
   const [text, setText] = useState('');
 
   const add = async () => {
-    const line = text.trim();
-    if (!line) return;
+    const lines = toLines(text);
+    if (!lines.length) return;
     setText('');
-    if (!(await onAdd(line))) setText(current => current || line);
+    if (!(await onAdd(lines))) setText(current => current || text);
   };
 
   return (
-    <form
-      onSubmit={event => {
+    <textarea
+      className="new-line"
+      rows={1}
+      value={text}
+      placeholder={`+ ${hint}`}
+      aria-label={label}
+      enterKeyHint="done"
+      autoComplete="off"
+      onChange={event => setText(event.target.value)}
+      onKeyDown={event => {
+        if ('Escape' === event.key) setText('');
+        // Enter also ends a word being composed (accents, Japanese): that one is not ours.
+        if ('Enter' !== event.key || event.nativeEvent.isComposing) return;
         event.preventDefault();
         add();
       }}
-    >
-      <input
-        type="text"
-        value={text}
-        placeholder={newIngredient}
-        aria-label={addIngredient}
-        enterKeyHint="done"
-        autoComplete="off"
-        onChange={event => setText(event.target.value)}
-        onKeyDown={event => 'Escape' === event.key && setText('')}
-        onBlur={add}
-      />
-    </form>
+      onBlur={add}
+    />
   );
 }

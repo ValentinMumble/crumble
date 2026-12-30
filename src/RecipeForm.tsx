@@ -1,6 +1,6 @@
 import {useEffect, useState, type ClipboardEvent} from 'react';
 import {COURSES, type Course, type Draft, type Recipe} from '../api/_lib/recipe';
-import {parseMinutes, parseServings, timeText} from './format';
+import {parseMinutes, parseServings, timeText, toLines} from './format';
 import {splitRecipe} from './split';
 import {TagPicker} from './TagPicker';
 import {guessTags, sortTags, tagNamed, TAGS, toggleTag} from './tags';
@@ -32,12 +32,6 @@ const toFields = (draft: Draft): Fields => ({
   tags: draft.tags,
 });
 
-const toLines = (text: string) =>
-  text
-    .split('\n')
-    .map(line => line.trim())
-    .filter(Boolean);
-
 /** Switching to another app to copy the rest can close this one: what was typed is kept until it is saved. */
 const TYPED_KEY = 'crumble.typed';
 const EMPTY: Typed = {text: '', fields: null};
@@ -58,9 +52,14 @@ const keepTyped = (typed: Typed) => {
   }
 };
 
-type Props = {recipe?: Recipe; ownTags: string[]; onSave: (draft: Draft) => Promise<void>};
+type Props = {
+  recipe?: Recipe;
+  ownTags: string[];
+  onSave: (draft: Draft) => Promise<void>;
+  onRemove?: () => Promise<void>;
+};
 
-export function RecipeForm({recipe, ownTags, onSave}: Props) {
+export function RecipeForm({recipe, ownTags, onSave, onRemove}: Props) {
   const language = useLanguage();
   const say = useText();
   /** The language of the text opened to edit: switching the app's does not change it under the fingers. */
@@ -146,6 +145,18 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
         tags: withNewTag(),
       });
       if (!recipe) keepTyped(EMPTY);
+    } catch (error) {
+      setProblem((error as Error).message);
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!recipe || !onRemove || !window.confirm(say.reallyDelete(recipe.title))) return;
+    setBusy(true);
+    setProblem('');
+    try {
+      await onRemove();
     } catch (error) {
       setProblem((error as Error).message);
       setBusy(false);
@@ -258,6 +269,13 @@ export function RecipeForm({recipe, ownTags, onSave}: Props) {
       <button className="button" type="submit" disabled={busy}>
         {busy ? say.saving : say.save}
       </button>
+      {onRemove && (
+        <p className="actions">
+          <button className="link delete" type="button" disabled={busy} onClick={remove}>
+            {say.delete}
+          </button>
+        </p>
+      )}
       {!recipe && (
         <p className="actions">
           <button className="link" type="button" onClick={() => setTyped({text, fields: null})}>

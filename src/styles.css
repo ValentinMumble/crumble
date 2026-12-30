@@ -230,12 +230,6 @@ button {
   cursor: default;
 }
 
-.button.done {
-  background: none;
-  color: var(--go);
-  box-shadow: inset 0 0 0 2px var(--go);
-}
-
 .button.plain {
   margin-top: 10px;
   background: var(--surface);
@@ -619,7 +613,6 @@ a.block:active {
 
 .page:not(.form) > h1,
 .page h2,
-.recipe .history,
 .recipe .notes,
 .recipe .steps {
   padding-inline: 8px;
@@ -642,9 +635,41 @@ a.block:active {
   font-size: min(14.5vw, 62px);
 }
 
-.recipe .facts {
+/* The facts and tags, with the pencil across from them. */
+.summary {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
   margin-top: 10px;
+}
+
+.recipe .facts {
   font-size: 17px;
+}
+
+.pencil {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 12px;
+  border-radius: 999px;
+  background: var(--on-color);
+  transition: transform 120ms ease;
+}
+
+.pencil:active {
+  transform: scale(0.94);
+}
+
+.pencil svg,
+.past svg {
+  display: block;
+  fill: none;
+  stroke: var(--tag);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .ingredients {
@@ -680,8 +705,11 @@ a.block:active {
   outline-offset: 3px;
 }
 
-.ingredients input[type='text'] {
+/* One more line: as wide as its words, growing with them (browsers without field-sizing keep one width). */
+.new-line {
+  field-sizing: content;
   width: 178px;
+  max-width: 100%;
   min-height: 0;
   margin: 0;
   padding: 6px 13px 7px;
@@ -691,15 +719,32 @@ a.block:active {
   color: var(--on-color);
   font-weight: 700;
   line-height: 1.3;
+  resize: none;
 }
 
-.ingredients input[type='text']::placeholder {
+@supports (field-sizing: content) {
+  .new-line {
+    width: auto;
+  }
+}
+
+.ingredients .new-line::placeholder {
   color: var(--on-color);
   opacity: 0.75;
 }
 
-.ingredients input[type='text']:focus-visible {
+.ingredients .new-line:focus-visible {
   border: 2px solid var(--on-color);
+}
+
+.steps .new-line {
+  border-color: var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.steps .new-line:focus-visible {
+  border: 2px solid var(--accent);
 }
 
 .editable {
@@ -756,6 +801,10 @@ a.block:active {
   overflow-wrap: break-word;
 }
 
+.steps .next {
+  padding-top: 4px;
+}
+
 .steps li::before {
   content: counter(step);
   position: absolute;
@@ -773,62 +822,117 @@ a.block:active {
   text-align: center;
 }
 
+.steps .next::before {
+  background: var(--surface);
+  color: var(--quiet);
+}
+
 .notes {
   margin-top: 6px;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.history li {
+.days {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 2px solid var(--rule);
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.another-day {
+.day {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 50px;
+  padding: 0 16px;
   display: flex;
-  align-items: end;
-  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day:active {
+  transform: scale(0.97);
+}
+
+/* Tonight is the one tapped most. */
+.day:first-child {
+  background: var(--go);
+  color: var(--on-color);
+}
+
+.day[aria-pressed='true'] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--go);
+  color: var(--go);
+}
+
+.day[aria-pressed='true']::before {
+  content: '';
+  width: 13px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg);
+}
+
+.day:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.day input[type='date'] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.made-on .button {
+  margin-top: 8px;
+}
+
+.past {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.past li {
+  display: flex;
+  align-items: center;
+  padding-left: 15px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--quiet);
+  font-weight: 700;
+}
+
+.past button {
+  width: 42px;
+  height: 42px;
+  padding: 12px;
+}
+
+.past svg {
+  stroke: var(--quiet);
+}
+
+.delete {
+  color: var(--wrong);
 }
 
 /* ---------- Forms ---------- */
-
-.another-day label {
-  display: block;
-  margin-top: 12px;
-  color: var(--quiet);
-}
-
-.day-field {
-  display: block;
-  position: relative;
-}
-
-.day-field > span {
-  position: absolute;
-  inset: 0 auto 0 16px;
-  display: flex;
-  align-items: center;
-  color: var(--ink);
-  font-weight: 500;
-  pointer-events: none;
-}
-
-.day-field > .unset {
-  color: var(--quiet);
-}
-
-/* Only the browser's own writing goes: its field and calendar stay. */
-.day-field input[type='date'] {
-  min-width: 170px;
-  color: transparent;
-}
-
-.day-field input::-webkit-datetime-edit,
-.day-field input::-webkit-date-and-time-value {
-  opacity: 0;
-}
 
 .form label,
 .locked label {

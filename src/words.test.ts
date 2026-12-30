@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {Recipe, Words} from '../api/_lib/recipe';
-import {guessLanguage, shownIn, withIngredient, withWords, wordsIn} from './words';
+import {guessLanguage, shownIn, withLines, withWords, wordsIn} from './words';
 
 const words = (...ingredients: string[]): Words => ({ingredients, steps: [], notes: ''});
 const recipe = (rest: Partial<Recipe>) => ({title: 'Soupe', ...words(), ...rest}) as Recipe;
@@ -18,8 +18,13 @@ describe('a recipe told in both languages', () => {
     expect(withWords(both, 'en', words('garlic'))).toEqual({...words('garlic'), language: 'en'});
   });
 
+  it('gets new steps in both', () => {
+    const {steps, other} = withLines(both, 'en', 'steps', ['Chop.', 'Cook.']);
+    expect([steps, other?.steps, other?.ingredients]).toEqual([['Chop.', 'Cook.'], ['Chop.', 'Cook.'], ['poireaux']]);
+  });
+
   it('gets a new ingredient in both', () => {
-    expect(withIngredient(both, 'fr', 'sel')).toEqual({
+    expect(withLines(both, 'fr', 'ingredients', ['sel'])).toEqual({
       ingredients: ['leeks', 'sel'],
       language: 'en',
       other: words('poireaux', 'sel'),
@@ -38,7 +43,7 @@ it('shows the only text a recipe has, whichever is wanted', () => {
 it('starts a recipe with no text yet in the wanted language', () => {
   const empty = recipe({language: 'en'});
   expect(shownIn(empty, 'fr')).toBe('fr');
-  expect(withIngredient(empty, 'fr', 'riz')).toEqual({ingredients: ['riz'], language: 'fr'});
+  expect(withLines(empty, 'fr', 'ingredients', ['riz'])).toEqual({ingredients: ['riz'], language: 'fr'});
 });
 
 it('tells French from English, and trusts the app when the words do not say', () => {

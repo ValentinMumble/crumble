@@ -18,11 +18,16 @@ export const wordsIn = (recipe: Recipe, wanted: Language): Words =>
 export const withWords = (recipe: Recipe, language: Language, words: Words): Partial<Draft> =>
   recipe.other && language !== ownLanguage(recipe, language) ? {other: words} : {...words, language};
 
-/** The change that adds an ingredient, to both languages: better one in the wrong language than one forgotten. */
-export const withIngredient = (recipe: Recipe, wanted: Language, line: string): Partial<Draft> => ({
-  ingredients: [...recipe.ingredients, line],
+/** The change that adds ingredients or steps, to both languages: better in the wrong language than forgotten. */
+export const withLines = (
+  recipe: Recipe,
+  wanted: Language,
+  part: 'ingredients' | 'steps',
+  lines: string[],
+): Partial<Draft> => ({
+  [part]: [...recipe[part], ...lines],
   language: ownLanguage(recipe, wanted),
-  ...(recipe.other && {other: {...recipe.other, ingredients: [...recipe.other.ingredients, line]}}),
+  ...(recipe.other && {other: {...recipe.other, [part]: [...recipe.other[part], ...lines]}}),
 });
 
 const FRENCH =

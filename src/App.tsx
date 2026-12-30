@@ -174,17 +174,15 @@ export function App() {
             !open ? (
               <p className="page quiet">{text.gone}</p>
             ) : route.editing ? (
-              <RecipeForm key={open.id} recipe={open} ownTags={ownTags} onSave={draft => save(open.id, draft)} />
-            ) : (
-              <RecipePage
+              <RecipeForm
                 key={open.id}
                 recipe={open}
-                evening={evening}
-                go={go}
-                onMade={mark}
-                onRemove={remove}
-                onChange={change}
+                ownTags={ownTags}
+                onSave={draft => save(open.id, draft)}
+                onRemove={() => remove(open.id)}
               />
+            ) : (
+              <RecipePage key={open.id} recipe={open} evening={evening} go={go} onMade={mark} onChange={change} />
             )
           ) : 'recipes' === route.tab ? (
             <Recipes recipes={list.recipes} evening={evening} go={go} wanted={wanted} onWanted={setWanted} />
