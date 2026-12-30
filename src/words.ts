@@ -1,4 +1,5 @@
 import type {Draft, Language, Recipe, Words} from '../api/_lib/recipe';
+import {followAmounts} from './amounts';
 import {plain} from './format';
 
 const isBlank = ({ingredients, steps, notes}: Words) => !ingredients.length && !steps.length && !notes;
@@ -14,9 +15,17 @@ export const shownIn = (recipe: Recipe, wanted: Language): Language =>
 export const wordsIn = (recipe: Recipe, wanted: Language): Words =>
   recipe.other && wanted !== ownLanguage(recipe, wanted) ? recipe.other : recipe;
 
-/** The change that gives a recipe new words in one language. Those in the other stay. */
-export const withWords = (recipe: Recipe, language: Language, words: Words): Partial<Draft> =>
-  recipe.other && language !== ownLanguage(recipe, language) ? {other: words} : {...words, language};
+/** The change that gives a recipe new words in one language. Those in the other stay, with the new amounts. */
+export function withWords(recipe: Recipe, language: Language, words: Words): Partial<Draft> {
+  const {ingredients, other} = recipe;
+  if (!other) return {...words, language};
+  const second = 'fr' === language ? 'en' : 'fr';
+  const follow = (before: string[], lines: string[]) => followAmounts(before, words.ingredients, lines, second);
+
+  return language === ownLanguage(recipe, language)
+    ? {...words, language, other: {...other, ingredients: follow(ingredients, other.ingredients)}}
+    : {other: words, ingredients: follow(other.ingredients, ingredients)};
+}
 
 /** The change that adds ingredients or steps, to both languages: better in the wrong language than forgotten. */
 export const withLines = (

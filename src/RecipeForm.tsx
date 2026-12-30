@@ -1,6 +1,7 @@
 import {useEffect, useState, type ClipboardEvent} from 'react';
 import {COURSES, type Course, type Draft, type Recipe} from '../api/_lib/recipe';
 import {parseMinutes, parseServings, timeText, toLines} from './format';
+import {IngredientLines} from './IngredientLines';
 import {splitRecipe} from './split';
 import {TagPicker} from './TagPicker';
 import {guessTags, sortTags, tagNamed, TAGS, toggleTag} from './tags';
@@ -134,7 +135,8 @@ export function RecipeForm({recipe, ownTags, onSave, onRemove}: Props) {
     setProblem('');
     try {
       await onSave({
-        // Told in both languages, only the text that was open changes; in one, the text itself says which it is.
+        // Told in both languages, the text that was open changes, and the amounts in both; in one, the text itself says
+        // which it is.
         ...(recipe?.other
           ? {...recipe, ...withWords(recipe, writtenIn, words)}
           : {...words, language: guessLanguage(words, writtenIn)}),
@@ -237,14 +239,14 @@ export function RecipeForm({recipe, ownTags, onSave, onRemove}: Props) {
           </button>
         </div>
       </fieldset>
-      <label>
-        {say.ingredientLines}
-        <textarea
-          rows={rows(fields.ingredients, 5)}
+      <fieldset>
+        <legend>{say.ingredients}</legend>
+        <IngredientLines
           value={fields.ingredients}
-          onChange={event => change({ingredients: event.target.value})}
+          language={writtenIn}
+          onChange={ingredients => change({ingredients})}
         />
-      </label>
+      </fieldset>
       <label>
         {say.stepLines}
         <textarea

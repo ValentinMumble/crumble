@@ -152,15 +152,6 @@ button {
   outline-offset: 3px;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .quiet {
   color: var(--quiet);
 }
@@ -896,7 +887,9 @@ a.block:active {
 }
 
 .pencil svg,
-.past svg {
+.past svg,
+.shopping svg,
+.line svg {
   display: block;
   fill: none;
   stroke: var(--tag);
@@ -912,13 +905,7 @@ a.block:active {
   margin-top: 22px;
 }
 
-.ingredients label {
-  display: block;
-  cursor: pointer;
-}
-
-.ingredients label span {
-  display: block;
+.ingredient {
   padding: 8px 15px 9px;
   border-radius: 20px;
   background: var(--on-color);
@@ -927,15 +914,28 @@ a.block:active {
   overflow-wrap: anywhere;
 }
 
-.ingredients input:checked + span {
-  background: rgba(20, 21, 27, 0.16);
-  color: var(--on-color);
-  text-decoration: line-through;
+.shopping {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 13px 20px 14px;
+  border-radius: 999px;
+  background: var(--on-color);
+  color: var(--tag);
+  font-size: 18px;
+  font-weight: 900;
+  transition: transform 120ms ease;
 }
 
-.ingredients input:focus-visible + span {
-  outline: 3px solid var(--on-color);
-  outline-offset: 3px;
+.shopping:active {
+  transform: scale(0.98);
+}
+
+.shopping svg {
+  width: 24px;
+  height: 24px;
 }
 
 /* One more line: as wide as its words, growing with them (browsers without field-sizing keep one width). */
@@ -1216,6 +1216,76 @@ textarea {
   resize: vertical;
 }
 
+/* A field for each ingredient, with a little less and a little more beside its words. */
+.lines {
+  display: grid;
+  gap: 5px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 5px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.line:has(textarea:focus-visible) {
+  border-color: var(--accent);
+}
+
+/* The field takes the height of the same words under it: not every browser grows a field by itself. */
+.grows {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.grows::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+}
+
+.grows::after,
+.grows textarea {
+  grid-area: 1 / 1;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 0 11px 14px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
+}
+
+.line button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 999px;
+  background: var(--rule);
+  transition: transform 120ms ease;
+}
+
+.line button:active {
+  transform: scale(0.9);
+}
+
+.line button:disabled {
+  opacity: 0.35;
+}
+
+.line svg {
+  stroke: var(--ink);
+}
+
 fieldset {
   min-width: 0;
   margin: 20px 0 0;
@@ -1350,7 +1420,9 @@ legend {
 @media (prefers-reduced-motion: reduce) {
   .dock-lens,
   .button,
-  .block {
+  .block,
+  .shopping,
+  .line button {
     transition: none;
   }
 

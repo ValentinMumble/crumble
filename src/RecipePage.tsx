@@ -4,6 +4,7 @@ import {lengthOf, madeText, timeText} from './format';
 import {MadeOn} from './MadeOn';
 import {EditableTitle, NewLine} from './QuickEdit';
 import {follow, recipePath, type Go} from './route';
+import {shoppingLink} from './shopping';
 import {TagChips} from './TagChips';
 import {mainTag} from './tags';
 import {useLanguage, useText} from './text';
@@ -45,7 +46,6 @@ type Props = {
 export function RecipePage({recipe, evening, go, onMade, onChange}: Props) {
   const language = useLanguage();
   const text = useText();
-  const [ready, setReady] = useState<ReadonlySet<number>>(new Set());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   /** Why the name or an ingredient changed here is not saved, and why a step is not. */
@@ -79,12 +79,6 @@ export function RecipePage({recipe, evening, go, onMade, onChange}: Props) {
       return false;
     }
   };
-  const toggle = (index: number) =>
-    setReady(current => {
-      const next = new Set(current);
-      if (!next.delete(index)) next.add(index);
-      return next;
-    });
 
   return (
     <article className="page recipe">
@@ -112,16 +106,8 @@ export function RecipePage({recipe, evening, go, onMade, onChange}: Props) {
                 {line.replace(/\s*:$/, '')}
               </li>
             ) : (
-              <li key={index}>
-                <label>
-                  <input
-                    className="sr-only"
-                    type="checkbox"
-                    checked={ready.has(index)}
-                    onChange={() => toggle(index)}
-                  />
-                  <span>{line}</span>
-                </label>
+              <li key={index} className="ingredient">
+                {line}
               </li>
             ),
           )}
@@ -137,6 +123,14 @@ export function RecipePage({recipe, evening, go, onMade, onChange}: Props) {
           <p className="unsaved" role="alert">
             {text.notSaved} {text.problems[unsaved] ?? unsaved}
           </p>
+        )}
+        {ingredients.length > 0 && (
+          <a className="shopping" href={shoppingLink(ingredients)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.5 9h13l-1 11h-11zM9 12V7.5a3 3 0 0 1 6 0V12" />
+            </svg>
+            {text.toShopping}
+          </a>
         )}
       </header>
 

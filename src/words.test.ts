@@ -14,8 +14,28 @@ describe('a recipe told in both languages', () => {
   });
 
   it('changes one text and leaves the other', () => {
-    expect(withWords(both, 'fr', words('ail'))).toEqual({other: words('ail')});
-    expect(withWords(both, 'en', words('garlic'))).toEqual({...words('garlic'), language: 'en'});
+    expect(withWords(both, 'fr', words('ail'))).toEqual({other: words('ail'), ingredients: ['leeks']});
+    expect(withWords(both, 'en', words('garlic'))).toEqual({
+      ...words('garlic'),
+      language: 'en',
+      other: words('poireaux'),
+    });
+  });
+
+  it('changes the amounts in both', () => {
+    const counted = recipe({
+      ...words('2 leeks', '1.2 kg rice'),
+      language: 'en',
+      other: words('2 poireaux', '1,2 kg de riz'),
+    });
+    expect(withWords(counted, 'en', words('3 leeks', '1.3 kg rice')).other?.ingredients).toEqual([
+      '3 poireaux',
+      '1,3 kg de riz',
+    ]);
+    expect(withWords(counted, 'fr', words('3 poireaux', '1,3 kg de riz')).ingredients).toEqual([
+      '3 leeks',
+      '1.3 kg rice',
+    ]);
   });
 
   it('gets new steps in both', () => {
