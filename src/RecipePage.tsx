@@ -89,6 +89,7 @@ export function RecipePage({recipe, evening, go, onMade, onChange}: Props) {
   return (
     <article className="page recipe">
       <header className="block" data-tag={mainTag(tags)}>
+        <span className="blur" />
         <h1 className="dish" data-length={lengthOf(title)} lang="fr">
           <EditableTitle title={title} onRename={renamed => change(() => ({title: renamed}))} />
         </h1>

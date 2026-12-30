@@ -22,6 +22,7 @@ export function DishBlock({recipe, evening, go, isFirst = false}: Props) {
         href={recipePath(id)}
         onClick={follow(go, recipePath(id))}
       >
+        <span className="blur" />
         <span className="dish" data-length={lengthOf(title)} lang="fr">
           {title}
         </span>

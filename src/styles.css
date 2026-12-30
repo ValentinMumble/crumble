@@ -14,7 +14,7 @@
   --wrong: #ff8a7a;
   /* On any of the colors below. */
   --on-color: #14151b;
-  /* A dish with no tag, or a tag of my own. Its block slides between --tag and --close, a color beside it. */
+  /* A dish with no tag, or a tag of my own. A blurry patch of --close, a color beside it, wanders in its block. */
   --tag: #dfe3ee;
   --close: #b7c6ff;
   --fat: 'Bagel Fat One', 'Nunito Variable', sans-serif;
@@ -563,34 +563,71 @@ button {
   transition: transform 120ms ease;
 }
 
-/* Twice as wide as the block and sliding under it: only a transform moves, so nothing is drawn again. */
-.block::before {
-  content: '';
+/*
+ * A soft patch of the color beside the tag's, wandering behind the words. This box has the block's size, so it goes
+ * from edge to edge of any block; its two moves never take the same time, so the way it goes keeps changing. Only
+ * transforms move, and the blur is a gradient with no edge: nothing is drawn again.
+ */
+.blur {
   position: absolute;
   z-index: -1;
-  inset: 0 -100% 0 0;
-  /* Half way to the other color at most: a block must still read as its tag's. */
-  background: linear-gradient(
-    115deg,
-    var(--tag) 12%,
-    color-mix(in oklab, var(--close) 50%, var(--tag)) 50%,
-    var(--tag) 88%
+  inset: 0;
+  pointer-events: none;
+  animation:
+    wander-across 11s ease-in-out infinite alternate,
+    wander-down 7s ease-in-out infinite alternate;
+}
+
+.blur::before {
+  /* Not the whole way to the other color: a block must still read as its tag's. */
+  --patch: color-mix(in oklab, var(--close) 80%, var(--tag));
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 320%;
+  max-height: 440px;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    var(--patch),
+    color-mix(in srgb, var(--patch) 88%, transparent) 20%,
+    color-mix(in srgb, var(--patch) 58%, transparent) 42%,
+    color-mix(in srgb, var(--patch) 24%, transparent) 65%,
+    color-mix(in srgb, var(--patch) 6%, transparent) 84%,
+    transparent
   );
-  animation: slide 16s ease-in-out infinite alternate;
+  transform: translate(-50%, -50%);
 }
 
-/* Side by side, two blocks are not at the same color. */
-li:nth-child(3n + 2) .block::before {
-  animation-delay: -6s;
+/* In a list, two blocks beside each other are not at the same point. */
+li:nth-child(3n + 2) .blur {
+  animation-delay:
+    -7s,
+    -10s;
 }
 
-li:nth-child(3n) .block::before {
-  animation-delay: -11s;
+li:nth-child(3n) .blur {
+  animation-delay:
+    -15s,
+    -4s;
 }
 
-@keyframes slide {
+@keyframes wander-across {
+  from {
+    translate: -42% 0;
+  }
   to {
-    transform: translateX(-50%);
+    translate: 42% 0;
+  }
+}
+
+@keyframes wander-down {
+  from {
+    transform: translateY(-38%);
+  }
+  to {
+    transform: translateY(38%);
   }
 }
 
@@ -1318,7 +1355,7 @@ legend {
   }
 
   .served li,
-  .block::before,
+  .blur,
   .pull.ready .pan,
   .pull.ready .ingredient {
     animation: none;
