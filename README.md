@@ -25,6 +25,8 @@ The screenshots show made-up recipes.
 The shopping list needs a shortcut named "Crumble shopping" in Apple's Shortcuts: it splits the text it gets by lines and
 adds each one to a Reminders list.
 
+How its parts fit together, and where to look when something is wrong: [How Crumble works](docs/how-it-works.md).
+
 Private: the server answers only to the owner key (`OWNER_KEY`). Open the site once as `/#owner=<key>`, or paste the key
 on the first screen; it stays in that browser. The recipes last read open offline.
 
